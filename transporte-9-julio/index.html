@@ -9,7 +9,15 @@
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">🚌</div><div><h1>Transporte 9 de Julio</h1><p>La Plata · Líneas, recorridos y paradas</p></div></header>
-<button id="favoritesTop" class="line" style="width:100%;margin:0 0 18px;text-align:left;border-color:#8a7440;background:#202b3c"><strong>★ Paradas favoritas</strong><span id="favoritesCount">0 guardadas en este dispositivo</span></button><section id="favoritesPanel" class="panel" hidden aria-live="polite"></section><h2>Elegí una línea</h2><section id="lines" class="grid" aria-label="Líneas de transporte"></section>
+<button id="favoritesTop" class="line" style="width:100%;margin:0 0 18px;text-align:left;border-color:#8a7440;background:#202b3c"><strong>★ Paradas favoritas</strong><span id="favoritesCount">0 guardadas en este dispositivo</span></button><section id="favoritesPanel" class="panel" hidden aria-live="polite"></section><h2>Elegí una línea</h2><section id="lines" class="grid" aria-label="Líneas de transporte">
+<button type="button" class="line" data-line-id="oeste"><strong>Oeste</strong><span>24 ramales publicados</span></button>
+<button type="button" class="line" data-line-id="215"><strong>215</strong><span>Recorrido publicado · detalle pendiente</span></button>
+<button type="button" class="line" data-line-id="225"><strong>225</strong><span>225 y variante Haras del Sur</span></button>
+<button type="button" class="line" data-line-id="414"><strong>414</strong><span>Recorrido publicado · detalle pendiente</span></button>
+<button type="button" class="line" data-line-id="508"><strong>508</strong><span>Punto a Punto · semirrápido</span></button>
+<button type="button" class="line" data-line-id="561"><strong>561</strong><span>Punto a Punto · semirrápido</span></button>
+<button type="button" class="line" data-line-id="universitaria"><strong>Universitaria</strong><span>En Cuándo Llega · recorrido pendiente de confirmar</span></button>
+</section>
 <section id="detail" class="panel" aria-live="polite"><strong>Seleccioná una línea para ver sus ramales.</strong><p class="muted">Estamos preparando el catálogo de recorridos y paradas.</p></section>
 <div class="notice">Las posiciones iniciales del mapa son aproximadas y sirven como referencia visual. No representan todavía la ubicación exacta de cada parada ni un trazado oficial validado.</div>
 <p class="muted">Fuentes: <a href="https://www.nuevedejuliosat.com.ar/recorridos.php" target="_blank" rel="noreferrer">Nueve de Julio S.A.T.</a> · <a href="https://cuandollega.smartmovepro.net/nuevedejulio" target="_blank" rel="noreferrer">Cuándo Llega</a></p>
@@ -49,7 +57,7 @@ detail.innerHTML="<strong>Línea 561 · Servicio semirrápido</strong><p class='
 detail.innerHTML="<strong>"+esc(line.nombre)+" · "+esc(b.textContent)+"</strong><p class='muted'>El mapa de este ramal se incorporará cuando tengamos sus paradas y trazado.</p><a href='"+official+"' target='_blank' rel='noreferrer'>Consultar recorrido oficial</a>"
 }
 }))
-data.lineas.forEach(line=>{const b=document.createElement("button");b.type="button";b.className="line";b.innerHTML="<strong>"+esc(line.nombre)+"</strong><span>"+(line.ramales.length?line.ramales.length+" opciones de recorrido":esc(line.estado))+"</span>";b.addEventListener("click",()=>select(line,b));root.appendChild(b)});
+root.querySelectorAll("[data-line-id]").forEach(b=>{const line=data.lineas.find(x=>x.id===b.dataset.lineId)||{id:b.dataset.lineId,nombre:b.querySelector("strong").textContent,ramales:[],estado:"Detalle pendiente de incorporar"};b.addEventListener("click",()=>select(line,b))});
 const favoritesTop=document.getElementById("favoritesTop"),favoritesCount=document.getElementById("favoritesCount");function updateFavoritesCount(){favoritesCount.textContent=favorites.length+" guardadas en este dispositivo"}favoritesTop.addEventListener("click",showFavs);updateFavoritesCount();
 })();
 </script></body></html>
