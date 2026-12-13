@@ -1,0 +1,20 @@
+{
+  "fuente": "Treep, listado público de paradas de Línea Oeste Ramal 65",
+  "nota": "Listado de referencia de terceros; no es el padrón oficial de Nueve de Julio SAT. Los nombres se conservan tal como aparecen publicados. No incluye coordenadas verificadas.",
+  "ida": {
+    "titulo": "Plaza Moreno → Romero",
+    "cantidad_publicada": 74,
+    "url_fuente": "https://treep.app/index/trip/11/31/127",
+    "paradas": [
+      "Calle 54 880","Calle 54 751","Calle 54 704","Calle 54 622","Thrive Market LP","Avenida 7 820","Avenida 7 726","Avenida 7 688","Calle 6 551","Calle 42 430","Calle 42 369","Calle 2 547","Calle 2 595","10 y 83","Calle 116 512","Calle 116 406","Calle 116 310","Calle 116 254","Calle 116 206","Calle 116 106","Calle 116 4","Boulevard 32 148","Calle 530 152","Calle 528 Bis 152","Calle 528 Bis 385","Calle 116 566","Calle 116 786","Calle 116 1000","Calle 116 1194","Calle 2 1200","Avenida 520 795","Avenida 520","Calle 520 Bis 1201","Avenida 520 1483","Calle 520 Bis 1701","Calle 520 Bis 1799","Calle 520 2050","Calle 520 2213","Calle 520","Calle 520 2493","Calle 520 2763","Calle 520 2981","Calle 520 3369","Calle 520 3599","Avenida 31","Avenida 7 1216","Avenida 31 1901","Calle 48 465","Calle 50 549","Calle 511 Bis","Avenida 7 720","Calle 511 Bis","Calle 139 2000","Calle 3 403","Calle 139 1420","Calle 139 1216","Calle 520 4591","Calle 520 4779","Calle 520 4985","Calle 520 5189","Calle 520 5385","Calle 520 5587","Calle 520 5779","Calle 155","Calle 520 6193","Calle 520 6399","Calle 520 6591","Calle 520 6785","Calle 520 7187","Calle 520 7441","Calle 520 7597","Calle 520 7783","Calle 520 7979","Calle 520"
+    ]
+  },
+  "vuelta": {
+    "titulo": "Romero → Plaza Moreno",
+    "cantidad_publicada": 70,
+    "url_fuente": "https://treep.app/index/trip/11/31/128",
+    "paradas": [
+      "Calle 54 878","Calle 14 1646","Avenida 13 763","Calle 54 622","Avenida 60 900","Avenida 13 1310","Avenida 7 726","Avenida 32 2097","Avenida 13 202","Avenida 13 102","Avenida 13 10","Calle 2 547","Calle 2 595","Avenida 1 605","Calle 116 514","Calle 116 406","Calle 116 310","Calle 116 254","Calle 520 4616","Calle 518 4402","Calle 116 4","Boulevard 32 148","Calle 139 1999","Avenida 13 1491","Calle 511 Bis 3926","Calle 511 3771","Calle 511 3617","Avenida 31 1890","Avenida 31 1798","Avenida 31 1538","Avenida 31","Avenida 520","Calle 520 Bis 1201","Calle 520 2704","Calle 520 Bis 1701","Calle 520 Bis 1799","Calle 520 2050","Avenida 520 1542","Calle 8 1202","Avenida 520 1207","Avenida 520 999","Pinturerías Faranda","Avenida 520 713","Avenida 520 421","Calle 116 1007","Calle 116 807","Calle 116 622","Calle 116","Calle 528 Bis 328","Calle 117 204","Calle 117 28","Calle 117 29","Calle 117 100","Calle 117 196","Calle 117 248","Calle 117 297","Calle 117 433","Diagonal 80 381","Diagonal 80 493","Avenida 137 1437","Calle 41 343","Calle 41 432","Avenida 7 y 614","Avenida 7 719","Avenida 7 819","Avenida 51 626","Avenida 51 676","Avenida 51 837","Calle 50 909","Calle 54 894"
+    ]
+  }
+}
