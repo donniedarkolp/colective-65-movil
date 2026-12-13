@@ -18,7 +18,7 @@
 <script>
 (async()=>{
 const root=document.getElementById("lines"),detail=document.getElementById("detail"),official="https://www.nuevedejuliosat.com.ar/recorridos.php";
-let data;try{const r=await fetch("./lineas.json",{cache:"no-store"});if(!r.ok)throw Error("No se pudo cargar el catálogo");data=await r.json()}catch(e){detail.textContent=e.message;return}
+let data;try{const r=await fetch("./lineas.json",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);data=await r.json();if(!data||!Array.isArray(data.lineas))throw Error("Formato de catálogo inválido")}catch(e){console.warn("Se usa catálogo de respaldo:",e);data={lineas:[{id:"oeste",nombre:"Oeste",ramales:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],estado:"recorridos publicados"},{id:"215",nombre:"215",ramales:[],estado:"línea publicada; ramales a validar"},{id:"225",nombre:"225",ramales:["225","variante Haras del Sur"],estado:"recorridos publicados"},{id:"414",nombre:"414",ramales:[],estado:"línea publicada; ramales a validar"},{id:"508",nombre:"508",ramales:["Punto a Punto"],estado:"servicio semirrápido; detalle a validar"},{id:"561",nombre:"561",ramales:["Punto a Punto"],estado:"servicio semirrápido"},{id:"universitaria",nombre:"Universitaria",ramales:[],estado:"recorrido oficial pendiente de confirmar"}]}}
 let stopData=null,map=null,markers=[],activeDirection="ida",selectedStop=null,favorites=readFavs();
 function readFavs(){try{return JSON.parse(localStorage.getItem("t9j-favorites")||"[]")}catch(e){return []}}
 function saveFavs(){localStorage.setItem("t9j-favorites",JSON.stringify(favorites))}
