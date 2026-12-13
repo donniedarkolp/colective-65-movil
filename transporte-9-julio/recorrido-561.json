@@ -1,0 +1,29 @@
+{
+  "fuente": "https://www.nuevedejuliosat.com.ar/recorridos.php?r=pap-561",
+  "linea": "561",
+  "tipo": "Servicio semirrápido Punto a Punto",
+  "resumen": "Plaza Moreno, Plaza San Martín, Plaza Italia, Plaza Paso, Tolosa, Romero, Abasto y Parque Industrial.",
+  "ida": [
+    "Desde 13 y 54 (Plaza Moreno)",
+    "Por calle 54 hasta avenida 7 (Plaza San Martín)",
+    "Por avenida 7 hasta avenida 44 (Plaza Italia)",
+    "Por avenida 44 hasta avenida 13 (Plaza Paso)",
+    "Por avenida 13 hasta avenida 32",
+    "Por avenida 32 hasta avenida 19",
+    "Por avenida 19 hasta avenida 520",
+    "Por avenida 520 hasta calle 226 (Parque Industrial)"
+  ],
+  "vuelta": [
+    "Desde Parque Industrial",
+    "Por avenida 520 y avenida 19",
+    "Por avenida 19 y avenida 532",
+    "Por avenida 532 hasta calle 20",
+    "Por calle 20 hasta avenida 32",
+    "Por avenida 32 hasta avenida 13",
+    "Por avenida 13 hasta calle 50 (Plaza Moreno)",
+    "Por calle 50 hasta calle 14",
+    "Por calle 14 hasta calle 54",
+    "Por calle 54 hasta avenida 7 (Plaza San Martín)"
+  ],
+  "nota": "La fuente publica el trazado general y los puntos de referencia, pero este resumen no equivale a un padrón completo de paradas ni contiene coordenadas oficiales."
+}
