@@ -53,53 +53,17 @@ throw error;
 }
 async function loadStopData(lineId,ramal){
 if(lineId==="414"){
-if(!String(ramal).includes("Florencio Varela"))throw Error("El único ramal validado por ahora es 414 · Florencio Varela");
-stopData={tipo:"paradas-reales",fuente:"Cuándo Llega · parada confirmada",ida:{titulo:"Hacia Florencio Varela",puntos:[[-34.906329,-57.975025]],paradas:[{id:"LP1500",name:"Avenida 13 y Avenida 32",lat:-34.906329,lng:-57.975025}]},vuelta:{titulo:"Regreso · pendiente de validar",puntos:[[-34.906329,-57.975025]],paradas:[{id:"LP1500",name:"Avenida 13 y Avenida 32",lat:-34.906329,lng:-57.975025}]}};
-return stopData
-}
-if(lineId==="oeste"&&String(ramal)==="65"){
-const r=await fetch("./recorridos-65.json",{cache:"no-store"});if(!r.ok)throw Error("No se pudo cargar el recorrido original de Oeste 65");route65=await r.json();
-stopData={tipo:"paradas-reales",ida:{titulo:"Romero → Plaza Moreno",paradas:route65.ida.paradas.map(p=>p.identificador||p.descripcion)},vuelta:{titulo:"Plaza Moreno → Romero",paradas:route65.vuelta.paradas.map(p=>p.identificador||p.descripcion)}};
-return stopData
-}
-if(lineId==="oeste"&&String(ramal)!=="65"){
-const numero=String(ramal).match(/^\d+/)?.[0];
-if(!numero)throw Error("No se pudo identificar el número de ramal Oeste");
-const payload=await getRecorridos("141");
-const records=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith(numero+"_"));
-const variant=String(ramal).toLowerCase();
-let idaRecord=null,vueltaRecord=null;
-if(variant.includes("variante plaza moreno")){
-idaRecord=records.find(x=>x.abreviaturaBanderaSMP==="16_P MOR-SANTA ANA");
-vueltaRecord=records.find(x=>x.abreviaturaBanderaSMP==="16_P MORENO-LA PLATA");
-}else if(variant.includes("variante 167")){
-idaRecord=records.find(x=>x.abreviaturaBanderaSMP==="16_P MOR-167 Y 521");
-vueltaRecord=records.find(x=>x.abreviaturaBanderaSMP==="16_167Y521-P MORENO");
-}else if(variant.includes("variante av.38")||variant.includes("variante av 38")){
-idaRecord=records.find(x=>x.abreviaturaBanderaSMP==="26_155 Y 38-B MALVINAS");
-vueltaRecord=records.find(x=>x.abreviaturaBanderaSMP==="26_155 Y 38-LA PLATA");
-}else if(variant.includes("variante el peligro")){
-idaRecord=records.find(x=>/61.*PEL.*I/i.test(String(x.puntos?.[0]?.abreviaturaBanderaSMP||"")));
-vueltaRecord=records.find(x=>x.abreviaturaBanderaSMP==="61_PEL-HTAL SAN MARTIN");
-}else{
-const directionOf=route=>{
-const code=String(route.puntos&&route.puntos[0]&&route.puntos[0].abreviaturaBanderaSMP||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-if(code===numero+"I")return "ida";
-if(code===numero+"V")return "vuelta";
-return null;
-};
-idaRecord=records.find(x=>directionOf(x)==="ida");
-vueltaRecord=records.find(x=>directionOf(x)==="vuelta");
-}
-if(!idaRecord||!vueltaRecord)throw Error("Cuándo Llega todavía no ofrece un par ida/vuelta inequívoco para el ramal "+ramal);
-const normalize=(route,direction)=>({
-titulo:direction==="ida"?String(route.abreviaturaBanderaSMP||ramal):String(route.abreviaturaBanderaSMP||ramal),
-puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
-paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>p.id&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
+const response=await fetch("./recorrido-414.json",{cache:"no-store"});
+if(!response.ok)throw Error("No se pudo cargar el trazado oficial de la 414");
+const source=await response.json();
+const normalize=route=>({
+titulo:String(route.titulo||"414"),
+puntos:(route.puntos||[]).map(p=>[Number(p[0]),Number(p[1])]).filter(p=>p.every(Number.isFinite)),
+paradas:(route.paradas||[]).map(p=>({id:String(p.id||""),name:String(p.name||p.id||"Parada"),lat:Number(p.lat),lng:Number(p.lng)})).filter(p=>p.id&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
 });
-const ida=normalize(idaRecord,"ida"),vuelta=normalize(vueltaRecord,"vuelta");
-if(!ida.puntos.length||!vuelta.puntos.length||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido oficial no contiene puntos o paradas geolocalizadas suficientes");
-stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega"};
+const ida=normalize(source.ida),vuelta=normalize(source.vuelta);
+if(ida.puntos.length<2||vuelta.puntos.length<2)throw Error("El archivo oficial de la 414 no contiene ambos trazados completos");
+stopData={tipo:"oficial",fuente:source.fuente,ida,vuelta};
 return stopData
 }
 if(lineId==="508"){
