@@ -4,8 +4,28 @@ export default async function handler(req, res) {
   if (!/^LP\d+$/.test(stopId)) return res.status(400).json({ error: "Identificador de parada inválido" });
   const pageUrl = "https://cuandollega.smartmovepro.net/nuevedejulio/recorridos";
   try {
-    const page = await fetch(pageUrl, { headers: { Accept: "text/html" }, cache: "no-store" });
-    if (!page.ok) return res.status(502).json({ error: "No se pudo abrir Cuándo Llega", upstreamStatus: page.status });
+    // Cuándo Llega puede rechazar solicitudes server-to-server sin cabeceras de navegador.
+    // Reintentar errores transitorios/antibot leves; el token siempre se obtiene de esta sesión.
+    const browserHeaders = {
+      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "es-AR,es;q=0.9,en;q=0.8",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      Referer: "https://cuandollega.smartmovepro.net/nuevedejulio",
+      "Upgrade-Insecure-Requests": "1"
+    };
+    let page;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      page = await fetch(pageUrl, { headers: browserHeaders, cache: "no-store" });
+      if (page.ok || ![403, 408, 429, 500, 502, 503, 504].includes(page.status)) break;
+      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 350 * (attempt + 1)));
+    }
+    if (!page || !page.ok) {
+      return res.status(502).json({
+        error: "Cuándo Llega rechazó la apertura de la sesión para consultar arribos",
+        upstreamStatus: page ? page.status : null,
+        retryable: true
+      });
+    }
     const html = await page.text();
     const tokenMatch =
       html.match(/name=["']CSRF-TOKEN-CL-FORM["'][^>]*value=["']([^"']+)["']/i) ||
@@ -19,8 +39,12 @@ export default async function handler(req, res) {
     const upstream = await fetch(pageUrl + "?handler=Arribos", {
       method: "POST",
       headers: {
-        Accept: "application/json",
+        Accept: "application/json, text/plain, */*",
+        "Accept-Language": "es-AR,es;q=0.9,en;q=0.8",
         "Content-Type": "application/json",
+        "User-Agent": browserHeaders["User-Agent"],
+        Origin: "https://cuandollega.smartmovepro.net",
+        Referer: pageUrl,
         RequestVerificationToken: tokenMatch[1],
         ...(cookieHeader ? { Cookie: cookieHeader } : {})
       },
