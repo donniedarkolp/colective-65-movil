@@ -106,4 +106,31 @@ function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("ari
 
 renderFavorites();renderLines();
 })();
+</script>
+<script>
+/* Respaldo independiente para poblar ramales aunque falle el inicializador principal. */
+(function(){
+ const ramales={
+  oeste:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],
+  "215":["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"],
+  "225":["Gómez","Haras del Sur","C. Roca · Haras del Sur"],
+  "414":["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"],
+  "508":["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],
+  "561":["Punto a Punto"],
+  universitaria:["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"]
+ };
+ function bind(){
+  const line=document.getElementById("lineSelect"),ramal=document.getElementById("ramalSelect");
+  if(!line||!ramal)return;
+  function fill(){
+   const list=ramales[line.value]||[];
+   ramal.innerHTML='<option value="">Elegí un ramal…</option>'+list.map(x=>'<option value="'+x.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+x+'</option>').join("");
+   ramal.disabled=!list.length;
+   if(!list.length)ramal.innerHTML='<option value="">No hay ramales disponibles</option>';
+  }
+  line.addEventListener("change",fill);
+  if(line.value)fill();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
+})();
 </script></body></html>
