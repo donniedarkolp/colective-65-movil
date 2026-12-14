@@ -52,6 +52,29 @@ throw error;
 }
 }
 async function loadStopData(lineId,ramal){
+if(lineId==="oeste"){
+const response=await fetch("./recorridos-65.json",{cache:"no-store"});
+if(!response.ok)throw Error("No se pudo cargar el recorrido original de Oeste 65");
+const payload=await response.json();
+if(!payload.ida||!payload.vuelta)throw Error("El archivo de Oeste 65 no contiene ambos sentidos");
+const normalize=(route,titulo)=>({
+titulo,
+puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
+paradas:(route.paradas||[]).map(p=>({
+id:String(p.identificador||""),
+name:String(p.descripcion||p.identificador||"Parada"),
+lat:Number(p.latitudParada),
+lng:Number(p.longitudParada)
+})).filter(p=>/^LP\\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
+});
+route65=payload;
+const ida=normalize(payload.ida,"Hacia La Plata");
+const vuelta=normalize(payload.vuelta,"Hacia Nini / Mercado");
+if(ida.puntos.length<2||vuelta.puntos.length<2)throw Error("El recorrido original de Oeste 65 no contiene suficientes puntos");
+if(!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido original de Oeste 65 no contiene paradas geolocalizadas");
+stopData={tipo:"oficial",fuente:"Proyecto original Colectivo 65",ida,vuelta};
+return stopData
+}
 if(lineId==="414"){
 const response=await fetch("./recorrido-414.json",{cache:"no-store"});
 if(!response.ok)throw Error("No se pudo cargar el trazado oficial de la 414");
