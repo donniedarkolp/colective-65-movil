@@ -39,7 +39,7 @@ const catalog={lineas:[
 let r65=null,r414=null,r561=null;
 const dataCache={};
 async function loadData(file){if(!dataCache[file])dataCache[file]=fetch("./"+file).then(r=>{if(!r.ok)throw Error(file+" no disponible");return r.json()}).catch(err=>{delete dataCache[file];throw err});return dataCache[file];}
-const favoritesKey="viaje-en-bondi-favorites-v2";let favorites=JSON.parse(localStorage.getItem(favoritesKey)||"[]"),activeLine=null,activeRamal="",direction="ida",route=null,map=null,routeLayer=null,stopMarkers=[],selectedStop=null,userMarker=null,locationRequested=false;
+const favoritesKey="viaje-en-bondi-favorites-v2";let favorites=[];try{const saved=localStorage.getItem(favoritesKey);const parsed=saved?JSON.parse(saved):[];favorites=Array.isArray(parsed)?parsed:[];}catch(storageError){console.warn("No se pudieron recuperar favoritos guardados",storageError);favorites=[];}let activeLine=null,activeRamal="",direction="ida",route=null,map=null,routeLayer=null,stopMarkers=[],selectedStop=null,userMarker=null,locationRequested=false;
 const lineMeta=catalog.lineas||[];
 function saveFavs(){localStorage.setItem(favoritesKey,JSON.stringify(favorites));renderFavorites()}
 function renderFavorites(){
