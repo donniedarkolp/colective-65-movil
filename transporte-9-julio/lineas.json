@@ -82,8 +82,11 @@
     {
       "id": "universitaria",
       "nombre": "Universitaria",
-      "ramales": [],
-      "estado": "aparece en Cuándo Llega; código y variantes pendientes de validar"
+      "ramales": [
+        "Humanidades · regreso por Diag. 79",
+        "Humanidades · regreso por 60"
+      ],
+      "estado": "3 trazados oficiales recuperados de Cuándo Llega: ida a Humanidades y dos regresos"
     }
   ]
 }
