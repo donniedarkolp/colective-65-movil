@@ -26,7 +26,12 @@ h2{font-size:18px;margin:0 0 12px;color:#dce7f7}.choices{display:grid;grid-templ
 </main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 (async()=>{
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const [catalog,r65,r414,r561]=await Promise.all(["lineas.json","recorridos-65.json","recorrido-414.json","recorridos-561.json"].map(f=>fetch("./"+f).then(r=>{if(!r.ok)throw Error(f+" no disponible");return r.json()})));
+const catalogResponse=await fetch("./lineas.json");
+if(!catalogResponse.ok)throw Error("No se pudo cargar el catálogo de líneas (lineas.json).");
+const catalog=await catalogResponse.json();
+let r65=null,r414=null,r561=null;
+const dataCache={};
+async function loadData(file){if(!dataCache[file])dataCache[file]=fetch("./"+file).then(r=>{if(!r.ok)throw Error(file+" no disponible");return r.json()}).catch(err=>{delete dataCache[file];throw err});return dataCache[file];}
 const favoritesKey="viaje-en-bondi-favorites-v2";let favorites=JSON.parse(localStorage.getItem(favoritesKey)||"[]"),activeLine=null,activeRamal="",direction="ida",route=null,map=null,routeLayer=null,stopMarkers=[],selectedStop=null,userMarker=null,locationRequested=false;
 const lineMeta=catalog.lineas||[];
 function saveFavs(){localStorage.setItem(favoritesKey,JSON.stringify(favorites));renderFavorites()}
