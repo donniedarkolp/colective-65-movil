@@ -38,7 +38,7 @@ return stopData
 }
 if(lineId==="oeste"&&String(ramal)!=="65"){
 if(/variante/i.test(String(ramal)))throw Error("La variante "+ramal+" requiere validar su trazado específico; no se mostrará el recorrido principal como si fuera la variante.");
-const numero=String(ramal).match(/^\\d+/)?.[0];
+const numero=String(ramal).match(/^\d+/)?.[0];
 if(!numero)throw Error("No se pudo identificar el número de ramal Oeste");
 const response=await fetch("/api/recorridos?codigoLinea=141",{cache:"no-store"});
 const payload=await response.json();
