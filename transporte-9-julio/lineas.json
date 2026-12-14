@@ -36,17 +36,25 @@
     {
       "id": "215",
       "nombre": "215",
-      "ramales": [],
-      "estado": "línea publicada; ramales a validar"
+      "ramales": [
+        "A · El Pato",
+        "A · Aluar",
+        "B · El Pato",
+        "C · El Pato",
+        "D · El Pato",
+        "El Peligro"
+      ],
+      "estado": "ramales y paradas oficiales recuperados desde Cuándo Llega"
     },
     {
       "id": "225",
       "nombre": "225",
       "ramales": [
-        "225",
-        "variante Haras del Sur"
+        "Gómez",
+        "Haras del Sur",
+        "C. Roca · Haras del Sur"
       ],
-      "estado": "recorridos publicados"
+      "estado": "recorridos oficiales y variantes recuperados desde Cuándo Llega"
     },
     {
       "id": "414",
@@ -74,8 +82,11 @@
     {
       "id": "universitaria",
       "nombre": "Universitaria",
-      "ramales": [],
-      "estado": "aparece en Cuándo Llega; recorrido oficial pendiente de confirmar"
+      "ramales": [
+        "A Humanidades · por Diag. 79",
+        "A Humanidades · por 60"
+      ],
+      "estado": "recorridos oficiales publicados en Cuándo Llega; variantes en validación"
     }
   ]
 }
