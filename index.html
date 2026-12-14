@@ -115,64 +115,40 @@ function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("ari
 renderFavorites();renderLines();
 })();
 </script>
+
 <script>
-/* Respaldo independiente para poblar ramales aunque falle el inicializador principal. */
+/* Inicialización tolerante a la restauración de formularios de Safari/iOS. */
 (function(){
- const ramales={
-  oeste:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],
-  "215":["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"],
-  "225":["Gómez","Haras del Sur","C. Roca · Haras del Sur"],
-  "414":["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"],
-  "508":["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],
-  "561":["Punto a Punto"],
-  universitaria:["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"]
- };
- function bind(){
-  const line=document.getElementById("lineSelect"),ramal=document.getElementById("ramalSelect");
-  if(!line||!ramal)return;
-  function fill(){
-   const list=ramales[line.value]||[];
-   ramal.innerHTML='<option value="">Elegí un ramal…</option>'+list.map(x=>'<option value="'+x.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+x+'</option>').join("");
-   ramal.disabled=!list.length;
-   if(!list.length)ramal.innerHTML='<option value="">No hay ramales disponibles</option>';
-  }
-  line.addEventListener("change",fill);
-  if(line.value)fill();
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
-})();
-</script>
-<script>
-/* Recuperación autónoma del mapa: no depende del inicializador principal. */
-(function(){
- const line=document.getElementById("lineSelect"),ramal=document.getElementById("ramalSelect");
- const panel=document.getElementById("routePanel"),mapNode=document.getElementById("map"),info=document.getElementById("mapInfo");
+ const ramales={oeste:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],"215":["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"],"225":["Gómez","Haras del Sur","C. Roca · Haras del Sur"],"414":["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"],"508":["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],"561":["Punto a Punto"],universitaria:["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"]};
+ const $=id=>document.getElementById(id),line=$("lineSelect"),ramal=$("ramalSelect"),panel=$("routePanel"),mapNode=$("map"),info=$("mapInfo");
  if(!line||!ramal||!panel||!mapNode||!info)return;
- let fallbackMap=null,routeLayer=null,loaded=null;
- async function showFallback(){
-  if(line.value!=="oeste"||ramal.value!=="65")return;
-  panel.hidden=false;
-  info.textContent="Preparando mapa del recorrido Oeste 65…";
-  panel.scrollIntoView({behavior:"smooth",block:"start"});
+ let map=null,layer=null,data=null,working=false;
+ function fillRamal(preserve){const list=ramales[line.value]||[],current=preserve?ramal.value:"";ramal.innerHTML='<option value="">Elegí un ramal…</option>'+list.map(x=>'<option value="'+x.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+x+'</option>').join("");if(current&&list.includes(current))ramal.value=current;ramal.disabled=!list.length;}
+ async function showMap(){
+  if(working||line.value!=="oeste"||ramal.value!=="65")return;
+  working=true;panel.hidden=false;info.textContent="Cargando recorrido Oeste 65…";
   try{
-   if(!window.L)throw Error("No se pudo cargar Leaflet. Comprobá la conexión.");
-   if(!loaded){const res=await fetch("./recorridos-65.json?v=13",{cache:"no-store"});if(!res.ok)throw Error("No se pudo descargar recorridos-65.json ("+res.status+")");loaded=await res.json();}
-   const dir=document.querySelector('#directions [data-dir].active')?.dataset.dir||"ida";
-   const data=loaded[dir];if(!data||!Array.isArray(data.puntos)||!Array.isArray(data.paradas))throw Error("El archivo no contiene el recorrido solicitado.");
-   if(!fallbackMap){fallbackMap=L.map(mapNode).setView([-34.92,-57.96],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(fallbackMap);}
-   if(routeLayer)routeLayer.remove();
-   routeLayer=L.featureGroup().addTo(fallbackMap);
-   const points=data.puntos.map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
-   if(points.length>1)L.polyline(points,{color:"#f2b632",weight:5,opacity:.95}).addTo(routeLayer);
-   data.paradas.forEach((p,i)=>{const lat=Number(p.latitudParada),lng=Number(p.longitudParada);if(Number.isFinite(lat)&&Number.isFinite(lng))L.circleMarker([lat,lng],{radius:6,color:"#fff",weight:2,fillColor:"#2864b7",fillOpacity:1}).bindPopup((i+1)+". "+String(p.descripcion||p.identificador||"Parada")).addTo(routeLayer);});
-   if(routeLayer.getLayers().length)fallbackMap.fitBounds(routeLayer.getBounds().pad(.1),{maxZoom:15});
-   info.textContent=points.length+" puntos de trazado · "+data.paradas.length+" paradas · Oeste 65 ("+(dir==="ida"?"Ida":"Vuelta")+")";
-   setTimeout(()=>fallbackMap.invalidateSize(true),250);
-  }catch(e){info.textContent="No se pudo cargar el mapa: "+e.message;console.error(e);}
+   if(!window.L)throw Error("No cargó la biblioteca del mapa (Leaflet).");
+   if(!data){const r=await fetch("./recorridos-65.json?v=15",{cache:"no-store"});if(!r.ok)throw Error("No se pudo descargar el recorrido (HTTP "+r.status+").");data=await r.json();}
+   const dir=document.querySelector('#directions [data-dir].active')?.dataset.dir||"ida",route=data[dir];
+   if(!route||!Array.isArray(route.puntos)||!Array.isArray(route.paradas))throw Error("El archivo del recorrido está incompleto.");
+   if(!map){map=L.map(mapNode).setView([-34.92,-57.96],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}
+   if(layer)layer.remove();layer=L.featureGroup().addTo(map);
+   const points=route.puntos.map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+   if(points.length<2)throw Error("El recorrido no tiene suficientes coordenadas.");
+   L.polyline(points,{color:"#f2b632",weight:5,opacity:.95}).addTo(layer);
+   route.paradas.forEach((p,i)=>{const a=Number(p.latitudParada),b=Number(p.longitudParada);if(Number.isFinite(a)&&Number.isFinite(b))L.circleMarker([a,b],{radius:6,color:"#fff",weight:2,fillColor:"#2864b7",fillOpacity:1}).bindPopup((i+1)+". "+String(p.descripcion||p.identificador||"Parada")).addTo(layer);});
+   map.fitBounds(layer.getBounds().pad(.1),{maxZoom:15});info.textContent="Oeste 65 · "+(dir==="ida"?"Ida":"Vuelta")+" · "+route.paradas.length+" paradas.";setTimeout(()=>map.invalidateSize(true),200);
+  }catch(e){info.textContent="Error al mostrar el mapa: "+e.message;console.error(e);}finally{working=false;}
  }
- ramal.addEventListener("change",()=>setTimeout(showFallback,100));
- line.addEventListener("change",()=>{if(line.value!=="oeste"){panel.hidden=true;}});
- document.querySelectorAll("#directions").forEach(n=>n.addEventListener("click",()=>setTimeout(showFallback,120)));
- if(line.value==="oeste"&&ramal.value==="65")setTimeout(showFallback,500);
+ function restoreSelection(){
+  if(line.value){fillRamal(true);if(ramal.value==="65"&&line.value==="oeste")showMap();}
+ }
+ line.addEventListener("change",()=>{fillRamal(false);panel.hidden=true;});
+ ramal.addEventListener("change",()=>{if(line.value==="oeste"&&ramal.value==="65")showMap();});
+ $("directions")?.addEventListener("click",()=>setTimeout(()=>{if(map&&line.value==="oeste"&&ramal.value==="65"){working=false;showMap();}},100));
+ window.addEventListener("pageshow",()=>setTimeout(restoreSelection,250));
+ document.addEventListener("DOMContentLoaded",()=>setTimeout(restoreSelection,250));
+ setTimeout(restoreSelection,800);
 })();
 </script></body></html>
