@@ -151,4 +151,13 @@ renderFavorites();renderLines();
  $("directions")?.addEventListener("click",()=>{if(map)setTimeout(draw,100);});
  window.addEventListener("pageshow",()=>{if(line.value==="oeste"&&ramal.value==="65")setTimeout(draw,500);});
 })();
-</script></body></html>
+</script>
+<script>
+/* Selector de ramales independiente: no depende del inicializador principal. */
+(function(){
+ const catalogo={oeste:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],"215":["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"],"225":["Gómez","Haras del Sur","C. Roca · Haras del Sur"],"414":["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"],"508":["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],"561":["Punto a Punto"],universitaria:["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"]};
+ function iniciar(){const linea=document.getElementById("lineSelect"),ramal=document.getElementById("ramalSelect");if(!linea||!ramal)return;function actualizar(){const id=linea.value,opciones=catalogo[id]||[];ramal.replaceChildren();const inicial=document.createElement("option");inicial.value="";inicial.textContent=id?"Elegí un ramal…":"Elegí primero una línea";ramal.appendChild(inicial);opciones.forEach(nombre=>{const o=document.createElement("option");o.value=nombre;o.textContent=nombre;ramal.appendChild(o)});ramal.disabled=!id||!opciones.length;ramal.setAttribute("aria-disabled",String(ramal.disabled));ramal.value="";ramal.style.opacity=ramal.disabled?".55":"1";ramal.style.pointerEvents=ramal.disabled?"none":"auto"}linea.addEventListener("change",actualizar);actualizar()}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar,{once:true});else iniciar();
+})();
+</script>
+</body></html>
