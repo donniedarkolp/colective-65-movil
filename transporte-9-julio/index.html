@@ -66,7 +66,7 @@ id:String(p.identificador||""),
 name:String(p.descripcion||p.identificador||"Parada"),
 lat:Number(p.latitudParada),
 lng:Number(p.longitudParada)
-})).filter(p=>/^LP\\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
+})).filter(p=>/^LP\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
 });
 route65=payload;
 const ida=normalize(payload.ida,"Hacia La Plata");
