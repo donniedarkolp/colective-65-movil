@@ -5,7 +5,7 @@ export default async function handler(req, res) {
  const stop=/^LP\\d{3,6}$/.test(stopId)?stopId:direction==="ida"?"LP1365":direction==="vuelta"?"LP1432":null;
  if(!stop)return res.status(400).json({error:"stopId inválido o direction inválida"});
  try{
-  const upstream=await fetch("https://cuandollega.smartmovepro.net/nuevedejulio/arribos?idParada="+encodeURIComponent(stop),{cache:"no-store",headers:{Accept:"application/json"}});
+  const upstream=await fetch("https://colectivo-65-la-plata-zarekuriel-5104.vercel.app/api/arribos?idParada="+encodeURIComponent(stop),{cache:"no-store",headers:{Accept:"application/json"}});
   const raw=await upstream.text();
   let data;
   try{data=JSON.parse(raw)}catch{return res.status(502).json({error:"La respuesta del servicio oficial no fue JSON",status:upstream.status})}
