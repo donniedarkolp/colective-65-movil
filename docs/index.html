@@ -26,24 +26,15 @@ h2{font-size:18px;margin:0 0 12px;color:#dce7f7}.choices{display:grid;grid-templ
 </main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 (async()=>{
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let catalog;
-try{
- const catalogResponse=await fetch("./lineas.json?v=7",{cache:"no-store"});
- if(!catalogResponse.ok)throw Error("HTTP "+catalogResponse.status);
- catalog=await catalogResponse.json();
- if(!Array.isArray(catalog.lineas)||!catalog.lineas.length)throw Error("Catálogo vacío");
-}catch(catalogError){
- console.warn("Se usa catálogo integrado como respaldo:",catalogError);
- catalog={lineas:[
- {id:"oeste",nombre:"Oeste",ramales:["10","11","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","65","Semirápido"]},
- {id:"215",nombre:"215",ramales:["La Plata","Berisso","Ensenada","Punta Lara","Villa Elisa","City Bell"]},
- {id:"225",nombre:"225",ramales:["La Plata","Berisso","Ensenada"]},
- {id:"414",nombre:"414",ramales:["Ida","Vuelta"]},
- {id:"508",nombre:"508",ramales:["La Plata","Abasto"]},
- {id:"561",nombre:"561",ramales:["Semirápido"]},
- {id:"universitaria",nombre:"Universitaria",ramales:["Ida","Vuelta"]}
- ]};
-}
+const catalog={lineas:[
+{id:"oeste",nombre:"Oeste",ramales:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"]},
+{id:"215",nombre:"215",ramales:["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"]},
+{id:"225",nombre:"225",ramales:["Gómez","Haras del Sur","C. Roca · Haras del Sur"]},
+{id:"414",nombre:"414",ramales:["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"]},
+{id:"508",nombre:"508",ramales:["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"]},
+{id:"561",nombre:"561",ramales:["Punto a Punto"]},
+{id:"universitaria",nombre:"Universitaria",ramales:["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"]}
+]};
 let r65=null,r414=null,r561=null;
 const dataCache={};
 async function loadData(file){if(!dataCache[file])dataCache[file]=fetch("./"+file).then(r=>{if(!r.ok)throw Error(file+" no disponible");return r.json()}).catch(err=>{delete dataCache[file];throw err});return dataCache[file];}
