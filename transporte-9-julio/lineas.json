@@ -59,10 +59,8 @@
     {
       "id": "414",
       "nombre": "414",
-      "ramales": [
-        "Línea 414"
-      ],
-      "estado": "recorrido oficial pendiente de validar en el feed de Cuándo Llega"
+      "ramales": [],
+      "estado": "línea publicada; código y recorridos del feed pendientes de validar"
     },
     {
       "id": "508",
@@ -84,11 +82,8 @@
     {
       "id": "universitaria",
       "nombre": "Universitaria",
-      "ramales": [
-        "A Humanidades · por Diag. 79",
-        "A Humanidades · por 60"
-      ],
-      "estado": "recorridos oficiales publicados en Cuándo Llega; variantes en validación"
+      "ramales": [],
+      "estado": "aparece en Cuándo Llega; código y variantes pendientes de validar"
     }
   ]
 }
