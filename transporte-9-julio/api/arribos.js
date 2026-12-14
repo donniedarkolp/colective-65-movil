@@ -1,7 +1,7 @@
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   const stopId = String((req.query && req.query.idParada) || "").trim().toUpperCase();
-  if (!/^LP\\d+$/.test(stopId)) return res.status(400).json({ error: "Identificador de parada inválido" });
+  if (!/^LP\d+$/.test(stopId)) return res.status(400).json({ error: "Identificador de parada inválido" });
   const pageUrl = "https://cuandollega.smartmovepro.net/nuevedejulio/recorridos";
   try {
     const page = await fetch(pageUrl, { headers: { Accept: "text/html" }, cache: "no-store" });
