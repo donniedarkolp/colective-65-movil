@@ -53,6 +53,7 @@ throw error;
 }
 async function loadStopData(lineId,ramal){
 if(lineId==="oeste"){
+if(String(ramal).trim()!=="65")throw Error("Por ahora solo está integrado el mapa del ramal Oeste 65");
 const response=await fetch("./recorridos-65.json",{cache:"no-store"});
 if(!response.ok)throw Error("No se pudo cargar el recorrido original de Oeste 65");
 const payload=await response.json();
