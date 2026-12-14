@@ -53,20 +53,19 @@ throw error;
 }
 async function loadStopData(lineId,ramal){
 if(lineId==="414"){
-const payload=await getRecorridos("148");
-const records=payload.recorridos.filter(x=>/^414_(I|V)$/i.test(String(x.abreviaturaBanderaSMP||"")));
-const idaRecord=records.find(x=>/^414_I$/i.test(String(x.abreviaturaBanderaSMP||"")));
-const vueltaRecord=records.find(x=>/^414_V$/i.test(String(x.abreviaturaBanderaSMP||"")));
-if(!idaRecord||!vueltaRecord)throw Error("Cuándo Llega no devolvió los dos sentidos oficiales 414_I y 414_V");
+const response=await fetch("./recorrido-414.json",{cache:"no-store"});
+if(!response.ok)throw Error("No se pudo cargar el trazado oficial de la 414");
+const payload=await response.json();
+if(Number(payload.codigoLinea)!==148||!payload.ida||!payload.vuelta)throw Error("El archivo de la 414 no contiene ambos sentidos oficiales");
 const normalize=(route,titulo)=>({
 titulo,
-puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
-paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>p.id&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
+puntos:(route.puntos||[]).map(p=>[Number(p[0]),Number(p[1])]).filter(p=>p.every(Number.isFinite)),
+paradas:(route.paradas||[]).map(p=>({id:String(p.id||p.identificador||""),name:String(p.name||p.descripcion||p.id||"Parada"),lat:Number(p.lat),lng:Number(p.lng)})).filter(p=>p.id&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
 });
-const ida=normalize(idaRecord,"Hacia Florencio Varela"),vuelta=normalize(vueltaRecord,"Hacia La Plata");
-if(ida.puntos.length<2||vuelta.puntos.length<2)throw Error("Los recorridos oficiales de la 414 no contienen suficientes puntos geográficos");
-if(!ida.paradas.length||!vuelta.paradas.length)throw Error("Cuándo Llega no devolvió paradas geolocalizadas para ambos sentidos");
-stopData={tipo:"oficial",fuente:"Cuándo Llega",ida,vuelta};
+const ida=normalize(payload.ida,"Hacia Florencio Varela"),vuelta=normalize(payload.vuelta,"Hacia La Plata");
+if(ida.puntos.length<2||vuelta.puntos.length<2)throw Error("Faltan puntos del trazado oficial de la 414");
+if(!ida.paradas.length||!vuelta.paradas.length)throw Error("Faltan paradas verificadas para uno de los sentidos de la 414");
+stopData={tipo:"oficial",fuente:"Cuándo Llega · trazado oficial verificado",ida,vuelta};
 return stopData
 }
 if(lineId==="508"){
