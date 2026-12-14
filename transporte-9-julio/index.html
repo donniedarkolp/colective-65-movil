@@ -37,7 +37,6 @@ stopData={tipo:"paradas-reales",ida:{titulo:"Romero → Plaza Moreno",paradas:ro
 return stopData
 }
 if(lineId==="oeste"&&String(ramal)!=="65"){
-if(/variante/i.test(String(ramal)))throw Error("La variante "+ramal+" requiere validar su trazado específico; no se mostrará el recorrido principal como si fuera la variante.");
 const numero=String(ramal).match(/^\d+/)?.[0];
 if(!numero)throw Error("No se pudo identificar el número de ramal Oeste");
 const response=await fetch("/api/recorridos?codigoLinea=141",{cache:"no-store"});
@@ -45,13 +44,30 @@ const payload=await response.json();
 if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos oficiales de Oeste");
 if(!Array.isArray(payload.recorridos))throw Error(payload.diagnostico||"Cuándo Llega no devolvió recorridos utilizables");
 const records=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith(numero+"_"));
+const variant=String(ramal).toLowerCase();
+let idaRecord=null,vueltaRecord=null;
+if(variant.includes("variante plaza moreno")){
+idaRecord=records.find(x=>x.abreviaturaBanderaSMP==="16_P MOR-SANTA ANA");
+vueltaRecord=records.find(x=>x.abreviaturaBanderaSMP==="16_P MORENO-LA PLATA");
+}else if(variant.includes("variante 167")){
+idaRecord=records.find(x=>x.abreviaturaBanderaSMP==="16_P MOR-167 Y 521");
+vueltaRecord=records.find(x=>x.abreviaturaBanderaSMP==="16_167Y521-P MORENO");
+}else if(variant.includes("variante av.38")||variant.includes("variante av 38")){
+idaRecord=records.find(x=>x.abreviaturaBanderaSMP==="26_155 Y 38-B MALVINAS");
+vueltaRecord=records.find(x=>x.abreviaturaBanderaSMP==="26_155 Y 38-LA PLATA");
+}else if(variant.includes("variante el peligro")){
+idaRecord=records.find(x=>/61.*PEL.*I/i.test(String(x.puntos?.[0]?.abreviaturaBanderaSMP||"")));
+vueltaRecord=records.find(x=>x.abreviaturaBanderaSMP==="61_PEL-HTAL SAN MARTIN");
+}else{
 const directionOf=route=>{
 const code=String(route.puntos&&route.puntos[0]&&route.puntos[0].abreviaturaBanderaSMP||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 if(code===numero+"I")return "ida";
 if(code===numero+"V")return "vuelta";
 return null;
 };
-const idaRecord=records.find(x=>directionOf(x)==="ida"),vueltaRecord=records.find(x=>directionOf(x)==="vuelta");
+idaRecord=records.find(x=>directionOf(x)==="ida");
+vueltaRecord=records.find(x=>directionOf(x)==="vuelta");
+}
 if(!idaRecord||!vueltaRecord)throw Error("Cuándo Llega todavía no ofrece un par ida/vuelta inequívoco para el ramal "+ramal);
 const normalize=(route,direction)=>({
 titulo:direction==="ida"?String(route.abreviaturaBanderaSMP||ramal):String(route.abreviaturaBanderaSMP||ramal),
