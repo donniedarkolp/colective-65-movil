@@ -30,6 +30,27 @@ let data;try{const r=await fetch("./lineas.json",{cache:"no-store"});if(!r.ok)th
 let stopData=null,route65=null,map=null,markers=[],activeDirection="ida",selectedStop=null,activeLineId="oeste",activeLineName="Oeste",activeRamal="65",favorites=readFavs(),arrivalsTimer=null,arrivalRequestToken=0;
 function readFavs(){try{return JSON.parse(localStorage.getItem("t9j-favorites")||"[]")}catch(e){return []}}
 function saveFavs(){localStorage.setItem("t9j-favorites",JSON.stringify(favorites))}
+async function getRecorridos(codigoLinea){
+const key="t9j-recorridos-"+codigoLinea;
+let cached=null;
+try{cached=JSON.parse(localStorage.getItem(key)||"null")}catch(e){}
+try{
+const response=await fetch("/api/recorridos?codigoLinea="+encodeURIComponent(codigoLinea),{cache:"no-store"});
+const payload=await response.json();
+if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos");
+if(Array.isArray(payload.recorridos)){
+try{localStorage.setItem(key,JSON.stringify({at:Date.now(),recorridos:payload.recorridos}))}catch(e){}
+return payload;
+}
+throw Error(payload.diagnostico||"La respuesta no contiene recorridos");
+}catch(error){
+if(cached&&Array.isArray(cached.recorridos)){
+console.warn("Se usan recorridos guardados por indisponibilidad temporal del proveedor",codigoLinea,error);
+return {recorridos:cached.recorridos,fuente:"Copia local",cache:true,cacheAge:Date.now()-(cached.at||0)};
+}
+throw error;
+}
+}
 async function loadStopData(lineId,ramal){
 if(lineId==="oeste"&&String(ramal)==="65"){
 const r=await fetch("./recorridos-65.json",{cache:"no-store"});if(!r.ok)throw Error("No se pudo cargar el recorrido original de Oeste 65");route65=await r.json();
@@ -39,10 +60,7 @@ return stopData
 if(lineId==="oeste"&&String(ramal)!=="65"){
 const numero=String(ramal).match(/^\d+/)?.[0];
 if(!numero)throw Error("No se pudo identificar el número de ramal Oeste");
-const response=await fetch("/api/recorridos?codigoLinea=141",{cache:"no-store"});
-const payload=await response.json();
-if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos oficiales de Oeste");
-if(!Array.isArray(payload.recorridos))throw Error(payload.diagnostico||"Cuándo Llega no devolvió recorridos utilizables");
+const payload=await getRecorridos("141");
 const records=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith(numero+"_"));
 const variant=String(ramal).toLowerCase();
 let idaRecord=null,vueltaRecord=null;
@@ -80,10 +98,7 @@ stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega"};
 return stopData
 }
 if(lineId==="508"){
-const response=await fetch("/api/recorridos?codigoLinea=147",{cache:"no-store"});
-const payload=await response.json();
-if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos oficiales de la 508");
-if(!Array.isArray(payload.recorridos))throw Error(payload.diagnostico||"Cuándo Llega no devolvió recorridos utilizables");
+const payload=await getRecorridos("147");
 const records=payload.recorridos;
 const family=String(ramal).toUpperCase().includes("OLMOS")
 ? records.filter(x=>/508_(LA PLATA|OLMOS)/i.test(String(x.abreviaturaBanderaSMP||"")))
@@ -105,10 +120,7 @@ stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega"};
 return stopData
 }
 if(lineId==="215"||lineId==="225"){
-const response=await fetch("/api/recorridos?codigoLinea=141",{cache:"no-store"});
-const payload=await response.json();
-if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos oficiales de la línea "+lineId);
-if(!Array.isArray(payload.recorridos))throw Error(payload.diagnostico||"Cuándo Llega no devolvió recorridos utilizables");
+const payload=await getRecorridos("141");
 const defs=lineId==="215"?{
 "A · El Pato":{key:"215A",ida:/^215A_EL PATO/i,vuelta:/^215A_LA PLATA/i},
 "A · Aluar":{key:"215ALU",ida:/^215_ALUAR$/i,vuelta:/^215_ALUAR-LA PLATA$/i},
@@ -143,10 +155,7 @@ stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega · consulta en vivo"};
 return stopData
 }
 if(lineId==="universitaria"){
-const response=await fetch("/api/recorridos?codigoLinea=144",{cache:"no-store"});
-const payload=await response.json();
-if(!response.ok)throw Error(payload.error||"No se pudo recuperar el recorrido oficial de la Universitaria");
-if(!Array.isArray(payload.recorridos))throw Error(payload.diagnostico||"Cuándo Llega no devolvió recorridos utilizables");
+const payload=await getRecorridos("144");
 const records=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith("UNI_"));
 const idaRecord=records.find(x=>/HUMANIDADES/i.test(String(x.abreviaturaBanderaSMP||""))&&/IDA/i.test(String(x.puntos?.[0]?.abreviaturaBanderaSMP||"")));
 const returnPattern=String(ramal).toLowerCase().includes("diag. 79")?/DIAG 79/i:/POR 60/i;
@@ -163,10 +172,7 @@ stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega · consulta en vivo"};
 return stopData
 }
 if(lineId==="561"){
-const response=await fetch("/api/recorridos?codigoLinea=146",{cache:"no-store"});
-const payload=await response.json();
-if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos oficiales del 561");
-if(!Array.isArray(payload.recorridos))throw Error(payload.diagnostico||"Cuándo Llega no devolvió recorridos utilizables para el 561");
+const payload=await getRecorridos("146");
 const recorridos=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith("561_"));
 const ida=recorridos.find(x=>String(x.abreviaturaBanderaSMP||"").includes("PARQUE INDUSTRIAL"));
 const vuelta=recorridos.find(x=>String(x.abreviaturaBanderaSMP||"").includes("LA PLATA"));
