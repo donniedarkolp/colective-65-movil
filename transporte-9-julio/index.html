@@ -104,6 +104,44 @@ if(!ida.puntos.length||!vuelta.puntos.length||!ida.paradas.length||!vuelta.parad
 stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega"};
 return stopData
 }
+if(lineId==="215"||lineId==="225"){
+const response=await fetch("/api/recorridos?codigoLinea=141",{cache:"no-store"});
+const payload=await response.json();
+if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos oficiales de la línea "+lineId);
+if(!Array.isArray(payload.recorridos))throw Error(payload.diagnostico||"Cuándo Llega no devolvió recorridos utilizables");
+const defs=lineId==="215"?{
+"A · El Pato":{key:"215A",ida:/^215A_EL PATO/i,vuelta:/^215A_LA PLATA/i},
+"A · Aluar":{key:"215ALU",ida:/^215_ALUAR$/i,vuelta:/^215_ALUAR-LA PLATA$/i},
+"B · El Pato":{key:"215B",ida:/^215B_EL PATO/i,vuelta:/^215B_LP-P MOR-1 Y 57/i},
+"C · El Pato":{key:"215C",ida:/^215C_EL PATO/i,vuelta:/^215C_LA PLATA$/i},
+"D · El Pato":{key:"215D",ida:/^215D_EL PATO/i,vuelta:/^215D_LA PLATA$/i},
+"El Peligro":{key:"215PEL",ida:/^215_EL PELIGRO$/i,vuelta:/^215_EL PELIGRO-LA PLATA$/i}
+}:{
+"Gómez":{key:"GOMEZ",ida:/^225_GOMEZ$/i,vuelta:/^225_LP-P ITALIA-1 Y 57$/i},
+"Haras del Sur":{key:"HARSUR",ida:/^225_HARAS DEL SUR$/i,vuelta:/^225_LP-P ITALIA-1 Y 57$/i},
+"C. Roca · Haras del Sur":{key:"CRHAR",ida:/^225_C ROCA-HARAS DEL SUR$/i,vuelta:/^225_LP-P ITALIA-40 Y 115$/i}
+};
+const def=defs[String(ramal)];
+if(!def)throw Error("No se encontró una configuración verificada para el ramal "+ramal);
+const records=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith(lineId));
+const directionOf=route=>{
+const code=String(route.puntos&&route.puntos[0]&&route.puntos[0].abreviaturaBanderaSMP||"").trim().toUpperCase();
+return /I$/.test(code)?"ida":/V$/.test(code)?"vuelta":null;
+};
+const matching=(pattern,direction)=>records.filter(x=>pattern.test(String(x.abreviaturaBanderaSMP||""))&&directionOf(x)===direction&&String(x.puntos?.[0]?.abreviaturaBanderaSMP||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/[IV]$/,"")===def.key).sort((a,b)=>(b.paradas?.length||0)-(a.paradas?.length||0)||(b.puntos?.length||0)-(a.puntos?.length||0));
+const idaRecord=matching(def.ida,"ida")[0],vueltaRecord=matching(def.vuelta,"vuelta")[0];
+if(!idaRecord||!vueltaRecord)throw Error("Cuándo Llega todavía no ofrece ambos sentidos verificables para "+ramal);
+const normalize=(route,title)=>({
+titulo:title,
+puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
+paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||"").replace(/\s+/g,""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>/^LP\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
+});
+const ida=normalize(idaRecord,lineId==="215"?"Hacia "+(ramal==="El Peligro"?"El Peligro":ramal.split("·").pop().trim()):"Hacia "+ramal);
+const vuelta=normalize(vueltaRecord,"Regreso a La Plata");
+if(!ida.puntos.length||!vuelta.puntos.length||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido oficial no contiene puntos o paradas geolocalizadas suficientes");
+stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega · consulta en vivo"};
+return stopData
+}
 if(lineId==="561"){
 const response=await fetch("/api/recorridos?codigoLinea=146",{cache:"no-store"});
 const payload=await response.json();
@@ -134,10 +172,10 @@ function clearMap(){if(map){map.remove();map=null}markers=[]}
 function showFavs(){const panel=document.getElementById("favoritesPanel");panel.hidden=!panel.hidden;if(panel.hidden)return;panel.innerHTML='<strong>Paradas favoritas</strong><p class="muted">Tus paradas guardadas en este dispositivo. Tocá una para abrir su mapa y consultar arribos.</p><div id="favlist" class="favorite-list"></div>';const list=document.getElementById("favlist");if(!favorites.length){list.innerHTML='<p class="muted">Todavía no guardaste paradas. Abrí Oeste → 65 y tocá la estrella de una parada.</p>';return}list.innerHTML=favorites.map(f=>'<div class="favrow"><button data-key="'+esc(f.key)+'"><strong>'+esc(f.name)+'</strong><br><small>'+esc(f.line+" · Ramal "+f.ramal+" · "+(f.direction==="ida"?"Ida":"Vuelta"))+'</small></button><button class="remove" data-remove="'+esc(f.key)+'" aria-label="Quitar favorito">★</button></div>').join("");list.querySelectorAll("[data-key]").forEach(b=>b.addEventListener("click",async()=>{const f=favorites.find(x=>x.key===b.dataset.key);if(f){try{activeLineId=f.lineId||(f.line==="561"?"561":"oeste");activeLineName=f.line||"Oeste";activeRamal=f.ramal||"65";await loadStopData(activeLineId,activeRamal);activeDirection=f.direction||"ida";renderMap(f.index);document.getElementById("favoritesPanel").hidden=true}catch(e){list.insertAdjacentHTML("beforeend",'<p class="muted">No se pudo abrir esa parada. Intentá nuevamente.</p>')}}}));list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{favorites=favorites.filter(x=>x.key!==b.dataset.remove);saveFavs();updateFavoritesCount();showFavs();showFavs()}))}
 function formatArrival(a){const value=String(a&&a.tiempoRestanteArribo||"Sin dato");const m=value.match(/\d+/);return m?m[0]+" min":value}
 async function loadStopArrivals(index){
-const is561=activeLineId==="561",is65=activeLineId==="oeste"&&String(activeRamal)==="65",isOeste=activeLineId==="oeste";
+const is561=activeLineId==="561",is65=activeLineId==="oeste"&&String(activeRamal)==="65",isOeste=activeLineId==="oeste",isProvincial=activeLineId==="215"||activeLineId==="225";
 const is508=activeLineId==="508";
-const routeStop=(is561||is508||(isOeste&&!is65))?stopData[activeDirection].paradas[index]:null;
-const stop=(is561||is508||(isOeste&&!is65))?{identificador:routeStop&&routeStop.id}:route65&&route65[activeDirection]&&route65[activeDirection].paradas[index];
+const routeStop=(is561||is508||isProvincial||(isOeste&&!is65))?stopData[activeDirection].paradas[index]:null;
+const stop=(is561||is508||isProvincial||(isOeste&&!is65))?{identificador:routeStop&&routeStop.id}:route65&&route65[activeDirection]&&route65[activeDirection].paradas[index];
 const box=document.getElementById("arrivalResults");if(!box)return;
 const previousResults=box.innerHTML;
 if(!stop||!/^LP\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador válido para consultar arribos.</p>';return}
@@ -155,43 +193,43 @@ box.innerHTML=arrivals.length?'<div class="arrival-list">'+arrivals.map((a,i)=>'
 }catch(e){if(request===arrivalRequestToken){const message='<p class="muted">No se pudo actualizar ahora: '+esc(e.message)+'. Se conservan los últimos datos disponibles; podés reintentar.</p>';box.innerHTML=previousResults.includes("arrival-item")?previousResults+message:'<p class="muted">No se pudieron consultar los arribos: '+esc(e.message)+'</p>'}}
 }
 function selectStop(index){
-const routeStop=stopData[activeDirection].paradas[index],is561=activeLineId==="561",is508=activeLineId==="508",isOeste=activeLineId==="oeste",is65=isOeste&&String(activeRamal)==="65";
-const name=(is561||is508||isOeste)?String(routeStop.id||routeStop.name||("Parada "+(index+1))):String(routeStop);
+const routeStop=stopData[activeDirection].paradas[index],is561=activeLineId==="561",is508=activeLineId==="508",isOeste=activeLineId==="oeste",isProvincial=activeLineId==="215"||activeLineId==="225",is65=isOeste&&String(activeRamal)==="65";
+const name=(is561||is508||isProvincial||isOeste)?String(routeStop.id||routeStop.name||("Parada "+(index+1))):String(routeStop);
 const stop=is65&&route65[activeDirection].paradas[index];
 selectedStop=index;const key=makeKey(activeDirection,index),saved=favorites.some(x=>x.key===key),card=document.getElementById("stopCard");if(!card)return;
-const hasArrivals=(is65||is561||is508||isOeste);
-card.innerHTML='<div class="stophead"><div><div class="muted">Parada '+(index+1)+' · '+(activeDirection==="ida"?"Sentido ida":"Sentido vuelta") + ((is561||is508||isOeste)&&routeStop.id?" · "+esc(routeStop.id):"") +'</div><h3 class="stopname">'+esc(name)+'</h3></div><button type="button" id="stopFavorite" class="star '+(saved?"saved":"")+'">'+(saved?"★ En favoritas":"☆ Agregar a favoritas")+'</button></div>'+(hasArrivals?'<div class="arrivals"><strong>Próximos arribos del '+(is561?"561":is508?"508":isOeste?activeRamal:"65")+'</strong><div id="arrivalResults"><p class="muted">Consultando arribos en tiempo real…</p></div><button type="button" class="refresh" id="refreshArrivals">Actualizar arribos</button></div>':'<div class="arrivals"><strong>Próximos arribos</strong><p>La consulta de arribos todavía no está integrada para este recorrido.</p></div>');
+const hasArrivals=(is65||is561||is508||isProvincial||isOeste);
+card.innerHTML='<div class="stophead"><div><div class="muted">Parada '+(index+1)+' · '+(activeDirection==="ida"?"Sentido ida":"Sentido vuelta") + ((is561||is508||isOeste)&&routeStop.id?" · "+esc(routeStop.id):"") +'</div><h3 class="stopname">'+esc(name)+'</h3></div><button type="button" id="stopFavorite" class="star '+(saved?"saved":"")+'">'+(saved?"★ En favoritas":"☆ Agregar a favoritas")+'</button></div>'+(hasArrivals?'<div class="arrivals"><strong>Próximos arribos del '+(is561?"561":is508?"508":isProvincial?activeLineId:isOeste?activeRamal:"65")+'</strong><div id="arrivalResults"><p class="muted">Consultando arribos en tiempo real…</p></div><button type="button" class="refresh" id="refreshArrivals">Actualizar arribos</button></div>':'<div class="arrivals"><strong>Próximos arribos</strong><p>La consulta de arribos todavía no está integrada para este recorrido.</p></div>');
 document.getElementById("stopFavorite").addEventListener("click",()=>{toggleMapFavorite(index);selectStop(index)});
 if(hasArrivals){loadStopArrivals(index);if(arrivalsTimer)clearInterval(arrivalsTimer);arrivalsTimer=setInterval(()=>{if(selectedStop===index)loadStopArrivals(index)},30000);document.getElementById("refreshArrivals").addEventListener("click",()=>loadStopArrivals(index))}
 if(map&&markers[index]){map.setView(markers[index].getLatLng(),Math.max(map.getZoom(),15));markers[index].openPopup()}
 }
-function popupHtml(index,name){const key=makeKey(activeDirection,index),saved=favorites.some(x=>x.key===key),real65=activeLineId==="oeste"&&String(activeRamal)==="65";return '<strong>Parada '+(index+1)+'</strong><br>'+esc(name)+'<br><small>'+(real65?"Coordenada del recorrido original":(activeLineId==="561"||activeLineId==="508"||activeLineId==="oeste")?"Coordenada oficial de Cuándo Llega":"Ubicación aproximada")+'</small><br><button type="button" class="map-fav '+(saved?"saved":"")+'" data-stop="'+index+'">'+(saved?"★ Quitar de favoritas":"☆ Agregar a favoritas")+'</button>'}
-function toggleMapFavorite(index){const rawStop=stopData[activeDirection].paradas[index],name=(activeLineId==="561"||activeLineId==="508"||activeLineId==="oeste")?String(rawStop.id||rawStop.name||("Parada "+(index+1))):String(rawStop),key=makeKey(activeDirection,index),saved=favorites.some(x=>x.key===key);if(saved){favorites=favorites.filter(x=>x.key!==key)}else{favorites.push({key,name:String(name),direction:activeDirection,index,line:activeLineName,lineId:activeLineId,ramal:activeRamal})}try{saveFavs()}catch(e){console.error("No se pudo guardar en este dispositivo",e)}updateFavoritesCount();if(map&&markers[index]){if(activeLineId==="oeste"||activeLineId==="561"||activeLineId==="508"){markers.forEach((m,i)=>{const isFav=favorites.some(x=>x.key===makeKey(activeDirection,i));m.setStyle({radius:selectedStop===i?8:5,fillColor:isFav?"#f29c38":(activeDirection==="ida"?"#e35a5a":"#4c91e8")})})}else{markers.forEach((m,i)=>m.setIcon(pinIcon(i,activeDirection)))}markers[index].setPopupContent(popupHtml(index,name)).openPopup()}}
+function popupHtml(index,name){const key=makeKey(activeDirection,index),saved=favorites.some(x=>x.key===key),real65=activeLineId==="oeste"&&String(activeRamal)==="65";return '<strong>Parada '+(index+1)+'</strong><br>'+esc(name)+'<br><small>'+(real65?"Coordenada del recorrido original":(activeLineId==="561"||activeLineId==="508"||activeLineId==="215"||activeLineId==="225"||activeLineId==="oeste")?"Coordenada oficial de Cuándo Llega":"Ubicación aproximada")+'</small><br><button type="button" class="map-fav '+(saved?"saved":"")+'" data-stop="'+index+'">'+(saved?"★ Quitar de favoritas":"☆ Agregar a favoritas")+'</button>'}
+function toggleMapFavorite(index){const rawStop=stopData[activeDirection].paradas[index],name=(activeLineId==="561"||activeLineId==="508"||activeLineId==="215"||activeLineId==="225"||activeLineId==="oeste")?String(rawStop.id||rawStop.name||("Parada "+(index+1))):String(rawStop),key=makeKey(activeDirection,index),saved=favorites.some(x=>x.key===key);if(saved){favorites=favorites.filter(x=>x.key!==key)}else{favorites.push({key,name:String(name),direction:activeDirection,index,line:activeLineName,lineId:activeLineId,ramal:activeRamal})}try{saveFavs()}catch(e){console.error("No se pudo guardar en este dispositivo",e)}updateFavoritesCount();if(map&&markers[index]){if(activeLineId==="oeste"||activeLineId==="561"||activeLineId==="508"){markers.forEach((m,i)=>{const isFav=favorites.some(x=>x.key===makeKey(activeDirection,i));m.setStyle({radius:selectedStop===i?8:5,fillColor:isFav?"#f29c38":(activeDirection==="ida"?"#e35a5a":"#4c91e8")})})}else{markers.forEach((m,i)=>m.setIcon(pinIcon(i,activeDirection)))}markers[index].setPopupContent(popupHtml(index,name)).openPopup()}}
 function pinIcon(i,d){const key=makeKey(d,i),fav=favorites.some(x=>x.key===key),sel=selectedStop===i;return L.divIcon({className:"",html:'<div class="pin '+(fav?"fav ":"")+(sel?"selected":"")+'">'+(i+1)+'</div>',iconSize:[28,28],iconAnchor:[14,14]})}
 function renderMap(focusIndex=null){
 clearMap();if(arrivalsTimer){clearInterval(arrivalsTimer);arrivalsTimer=null}selectedStop=null;
-const isOeste=activeLineId==="oeste",is65=isOeste&&String(activeRamal)==="65",is561=activeLineId==="561",is508=activeLineId==="508";
+const isOeste=activeLineId==="oeste",is65=isOeste&&String(activeRamal)==="65",is561=activeLineId==="561",is508=activeLineId==="508",isProvincial=activeLineId==="215"||activeLineId==="225";
 detail.innerHTML='<strong>Línea '+esc(activeLineName)+' · Ramal '+esc(activeRamal)+'</strong><div class="tabs"><button class="tab '+(activeDirection==="ida"?"active":"")+'" id="tabIda">Ida · '+esc(stopData.ida.titulo)+'</button><button class="tab '+(activeDirection==="vuelta"?"active":"")+'" id="tabVuelta">Vuelta · '+esc(stopData.vuelta.titulo)+'</button><button class="tab" id="tabFav">★ Favoritas ('+favorites.length+')</button></div><p class="muted" id="mapCount">Cargando paradas…</p><div class="mapwrap"><div id="routeMap" class="map"></div></div><p class="mapnote">'+(is65?"Trazado y coordenadas de las paradas tomados del proyecto original de Colectivo 65. Los arribos se consultan al seleccionar una parada. ":(is561||is508||isOeste)?"Trazado, puntos y coordenadas oficiales recuperados desde Cuándo Llega. ":"Mapa orientativo: las posiciones no están validadas por la empresa.")+'</p><div id="stopCard" class="stopcard"><p class="muted">Tocá una parada en el mapa para ver sus datos y consultar arribos.</p></div>';
 document.getElementById("tabIda").addEventListener("click",()=>{activeDirection="ida";renderMap()});document.getElementById("tabVuelta").addEventListener("click",()=>{activeDirection="vuelta";renderMap()});document.getElementById("tabFav").addEventListener("click",showFavs);
 const route=stopData[activeDirection];
-const names=(is561||is508||isOeste)?route.paradas.map((p,i)=>String(p.id||p.name||("Parada "+(i+1)))):route.paradas;
-const positions=is65?route65[activeDirection].paradas.map(p=>[Number(p.latitudParada),Number(p.longitudParada)]):(is561||is508||isOeste)?route.paradas.map(p=>[p.lat,p.lng]):coordsFor(activeDirection,names.length);
+const names=(is561||is508||isProvincial||isOeste)?route.paradas.map((p,i)=>String(p.id||p.name||("Parada "+(i+1)))):route.paradas;
+const positions=is65?route65[activeDirection].paradas.map(p=>[Number(p.latitudParada),Number(p.longitudParada)]):(is561||is508||isProvincial||isOeste)?route.paradas.map(p=>[p.lat,p.lng]):coordsFor(activeDirection,names.length);
 document.getElementById("mapCount").textContent=names.length+(is65?" paradas con coordenadas del recorrido original":(is561||is508||isOeste)?" paradas oficiales geolocalizadas":" paradas")+" · "+(activeDirection==="ida"?"Sentido ida":"Sentido vuelta");
 map=L.map("routeMap",{zoomControl:true,scrollWheelZoom:false});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
 let pathPositions=positions;
 if(is65){pathPositions=route65[activeDirection].puntos.map(p=>[Number(p.latitud),Number(p.longitud)]);L.polyline(pathPositions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.9}).addTo(map)}
-else if(is561||is508||isOeste){pathPositions=route.puntos;L.polyline(pathPositions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.95}).addTo(map)}
+else if(is561||is508||isProvincial||isOeste){pathPositions=route.puntos;L.polyline(pathPositions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.95}).addTo(map)}
 else{L.polyline(positions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.85,dashArray:"8 7"}).addTo(map)}
 const mapContainer=map.getContainer();mapContainer.addEventListener("click",event=>{const button=event.target.closest(".map-fav");if(!button)return;event.preventDefault();event.stopPropagation();toggleMapFavorite(Number(button.dataset.stop))},true);
 markers=names.map((name,i)=>{
 const isFav=favorites.some(x=>x.key===makeKey(activeDirection,i));
-if(is65||is561||is508||isOeste){const marker=L.circleMarker(positions[i],{radius:5,color:"#fff",weight:2,fillColor:isFav?"#f29c38":(activeDirection==="ida"?"#e35a5a":"#4c91e8"),fillOpacity:1}).addTo(map).bindPopup(popupHtml(i,name));marker.on("click",()=>selectStop(i));return marker}
+if(is65||is561||is508||isProvincial||isOeste){const marker=L.circleMarker(positions[i],{radius:5,color:"#fff",weight:2,fillColor:isFav?"#f29c38":(activeDirection==="ida"?"#e35a5a":"#4c91e8"),fillOpacity:1}).addTo(map).bindPopup(popupHtml(i,name));marker.on("click",()=>selectStop(i));return marker}
 const marker=L.marker(positions[i],{icon:pinIcon(i,activeDirection)}).addTo(map).bindPopup(popupHtml(i,name));marker.on("click",()=>selectStop(i));return marker
 });
 const bounds=L.latLngBounds(pathPositions.concat(positions));map.fitBounds(bounds.pad(.08),{maxZoom:15});setTimeout(()=>map.invalidateSize(),100);if(focusIndex!==null&&names[focusIndex])selectStop(focusIndex)
 }
 function select(line,button){document.querySelectorAll(".line").forEach(x=>x.classList.remove("active"));button.classList.add("active");const ramales=line.ramales||[];detail.innerHTML="<strong>"+esc(line.nombre)+"</strong><p class='muted'>"+esc(line.estado)+"</p>"+(ramales.length?'<div class="ramales">'+ramales.map(x=>'<button class="ramal" type="button">'+esc(x)+'</button>').join("")+'</div>':"<p class='muted'>Los ramales y recorridos detallados se incorporarán cuando estén verificados.</p>");detail.querySelectorAll(".ramal").forEach(b=>b.addEventListener("click",async()=>{
-if(line.id==="oeste"||line.id==="561"||line.id==="508"){
+if(line.id==="oeste"||line.id==="561"||line.id==="508"||line.id==="215"||line.id==="225"){
 try{
 activeLineId=line.id;activeLineName=line.nombre;activeRamal=b.textContent;
 await loadStopData(activeLineId,activeRamal);
