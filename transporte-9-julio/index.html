@@ -42,15 +42,16 @@ const payload=await response.json();
 if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos oficiales de la 508");
 if(!Array.isArray(payload.recorridos))throw Error(payload.diagnostico||"Cuándo Llega no devolvió recorridos utilizables");
 const records=payload.recorridos;
-const family=String(ramal).toUpperCase().includes("OLMOS")
-? records.filter(x=>/508_(LA PLATA|OLMOS)/i.test(String(x.abreviaturaBanderaSMP||"")))
-: records.filter(x=>/508_RUTA 2 KM 60/i.test(String(x.abreviaturaBanderaSMP||"")));
+const isOlmosFamily=/^508_(LA PLATA|OLMOS)$/i.test(String(ramal).trim());
+const family=isOlmosFamily
+? records.filter(x=>/^508_(LA PLATA|OLMOS)$/i.test(String(x.abreviaturaBanderaSMP||"")))
+: records.filter(x=>/^508_RUTA 2 KM 60(-LA PLATA)?$/i.test(String(x.abreviaturaBanderaSMP||"")));
 const directionOf=route=>{
 const code=String(route.puntos&&route.puntos[0]&&route.puntos[0].abreviaturaBanderaSMP||"").toUpperCase();
 return code.endsWith("I")?"ida":code.endsWith("V")?"vuelta":null;
 };
 const normalize=(route,direction)=>({
-titulo:direction==="ida"?(String(ramal).toUpperCase().includes("OLMOS")?"Hacia Olmos":"Hacia Ruta 2 Km 60"):"Hacia La Plata",
+titulo:direction==="ida"?(isOlmosFamily?"Hacia Olmos":"Hacia Ruta 2 Km 60"):"Hacia La Plata",
 puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
 paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>p.id&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
 });
