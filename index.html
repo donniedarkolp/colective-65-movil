@@ -117,38 +117,38 @@ renderFavorites();renderLines();
 </script>
 
 <script>
-/* Inicialización tolerante a la restauración de formularios de Safari/iOS. */
+/* Botón de diagnóstico y carga explícita del mapa Oeste 65. */
 (function(){
- const ramales={oeste:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],"215":["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"],"225":["Gómez","Haras del Sur","C. Roca · Haras del Sur"],"414":["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"],"508":["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],"561":["Punto a Punto"],universitaria:["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"]};
  const $=id=>document.getElementById(id),line=$("lineSelect"),ramal=$("ramalSelect"),panel=$("routePanel"),mapNode=$("map"),info=$("mapInfo");
  if(!line||!ramal||!panel||!mapNode||!info)return;
- let map=null,layer=null,data=null,working=false;
- function fillRamal(preserve){const list=ramales[line.value]||[],current=preserve?ramal.value:"";ramal.innerHTML='<option value="">Elegí un ramal…</option>'+list.map(x=>'<option value="'+x.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+x+'</option>').join("");if(current&&list.includes(current))ramal.value=current;ramal.disabled=!list.length;}
- async function showMap(){
-  if(working||line.value!=="oeste"||ramal.value!=="65")return;
-  working=true;panel.hidden=false;info.textContent="Cargando recorrido Oeste 65…";
+ const btn=document.createElement("button");btn.type="button";btn.id="forceMapButton";btn.textContent="🗺️ Ver mapa del recorrido";btn.style.cssText="display:block;width:100%;margin:10px 0 14px;padding:14px;border:0;border-radius:13px;background:#2864b7;color:white;font-size:16px;font-weight:700";
+ document.querySelector(".selectors").after(btn);
+ let map=null,layer=null,routeData=null,loading=false;
+ function loadLeaflet(){return new Promise((resolve,reject)=>{if(window.L)return resolve();const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";script.onload=()=>window.L?resolve():reject(Error("Leaflet no se inicializó"));script.onerror=()=>reject(Error("No se pudo descargar la biblioteca del mapa"));document.head.appendChild(script);});}
+ async function draw(){
+  if(loading)return;loading=true;btn.disabled=true;btn.textContent="Cargando mapa…";
+  panel.hidden=false;panel.style.display="block";mapNode.style.display="block";mapNode.style.height="48vh";mapNode.style.minHeight="310px";info.textContent="Cargando el trazado oficial de Oeste 65…";
   try{
-   if(!window.L)throw Error("No cargó la biblioteca del mapa (Leaflet).");
-   if(!data){const r=await fetch("./recorridos-65.json?v=15",{cache:"no-store"});if(!r.ok)throw Error("No se pudo descargar el recorrido (HTTP "+r.status+").");data=await r.json();}
-   const dir=document.querySelector('#directions [data-dir].active')?.dataset.dir||"ida",route=data[dir];
-   if(!route||!Array.isArray(route.puntos)||!Array.isArray(route.paradas))throw Error("El archivo del recorrido está incompleto.");
-   if(!map){map=L.map(mapNode).setView([-34.92,-57.96],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}
+   await loadLeaflet();
+   if(!routeData){const response=await fetch("./recorridos-65.json?nocache="+Date.now(),{cache:"no-store"});if(!response.ok)throw Error("Error HTTP "+response.status+" al descargar recorridos-65.json");routeData=await response.json();}
+   const dir=document.querySelector('#directions [data-dir].active')?.dataset.dir||"ida",route=routeData[dir];
+   if(!route||!Array.isArray(route.puntos)||!Array.isArray(route.paradas))throw Error("El archivo no contiene puntos y paradas para "+dir);
+   if(!map){map=L.map(mapNode,{zoomControl:true});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}
    if(layer)layer.remove();layer=L.featureGroup().addTo(map);
-   const points=route.puntos.map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
-   if(points.length<2)throw Error("El recorrido no tiene suficientes coordenadas.");
-   L.polyline(points,{color:"#f2b632",weight:5,opacity:.95}).addTo(layer);
-   route.paradas.forEach((p,i)=>{const a=Number(p.latitudParada),b=Number(p.longitudParada);if(Number.isFinite(a)&&Number.isFinite(b))L.circleMarker([a,b],{radius:6,color:"#fff",weight:2,fillColor:"#2864b7",fillOpacity:1}).bindPopup((i+1)+". "+String(p.descripcion||p.identificador||"Parada")).addTo(layer);});
-   map.fitBounds(layer.getBounds().pad(.1),{maxZoom:15});info.textContent="Oeste 65 · "+(dir==="ida"?"Ida":"Vuelta")+" · "+route.paradas.length+" paradas.";setTimeout(()=>map.invalidateSize(true),200);
-  }catch(e){info.textContent="Error al mostrar el mapa: "+e.message;console.error(e);}finally{working=false;}
+   const pts=route.puntos.map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+   if(pts.length<2)throw Error("El recorrido no tiene coordenadas suficientes");
+   L.polyline(pts,{color:"#f2b632",weight:5,opacity:1}).addTo(layer);
+   route.paradas.forEach((p,i)=>{const lat=Number(p.latitudParada),lng=Number(p.longitudParada);if(Number.isFinite(lat)&&Number.isFinite(lng))L.circleMarker([lat,lng],{radius:6,color:"#fff",weight:2,fillColor:"#2864b7",fillOpacity:1}).bindPopup((i+1)+". "+(p.descripcion||p.identificador||"Parada")).addTo(layer);});
+   map.fitBounds(layer.getBounds().pad(.1),{maxZoom:15});setTimeout(()=>map.invalidateSize(true),250);
+   info.textContent="Oeste 65 · "+(dir==="ida"?"Ida":"Vuelta")+" · "+route.paradas.length+" paradas · "+pts.length+" puntos.";
+   btn.textContent="↻ Actualizar mapa";
+  }catch(e){info.textContent="No se pudo mostrar el mapa: "+e.message;btn.textContent="Reintentar mapa";console.error(e);}
+  finally{loading=false;btn.disabled=false;}
  }
- function restoreSelection(){
-  if(line.value){fillRamal(true);if(ramal.value==="65"&&line.value==="oeste")showMap();}
- }
- line.addEventListener("change",()=>{fillRamal(false);panel.hidden=true;});
- ramal.addEventListener("change",()=>{if(line.value==="oeste"&&ramal.value==="65")showMap();});
- $("directions")?.addEventListener("click",()=>setTimeout(()=>{if(map&&line.value==="oeste"&&ramal.value==="65"){working=false;showMap();}},100));
- window.addEventListener("pageshow",()=>setTimeout(restoreSelection,250));
- document.addEventListener("DOMContentLoaded",()=>setTimeout(restoreSelection,250));
- setTimeout(restoreSelection,800);
+ btn.addEventListener("click",draw);
+ ramal.addEventListener("change",()=>{if(line.value==="oeste"&&ramal.value==="65")draw();});
+ line.addEventListener("change",()=>{if(line.value!=="oeste")panel.hidden=true;});
+ $("directions")?.addEventListener("click",()=>{if(map)setTimeout(draw,100);});
+ window.addEventListener("pageshow",()=>{if(line.value==="oeste"&&ramal.value==="65")setTimeout(draw,500);});
 })();
 </script></body></html>
