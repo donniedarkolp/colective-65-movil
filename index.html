@@ -121,8 +121,7 @@ renderFavorites();renderLines();
 (function(){
  const $=id=>document.getElementById(id),line=$("lineSelect"),ramal=$("ramalSelect"),panel=$("routePanel"),mapNode=$("map"),info=$("mapInfo");
  if(!line||!ramal||!panel||!mapNode||!info)return;
- const btn=document.createElement("button");btn.type="button";btn.id="forceMapButton";btn.textContent="🗺️ Ver mapa del recorrido";btn.style.cssText="display:block;width:100%;margin:10px 0 14px;padding:14px;border:0;border-radius:13px;background:#2864b7;color:white;font-size:16px;font-weight:700";
- document.querySelector(".selectors").after(btn);
+ const btn=$("forceMapButton");if(!btn)return;
  let map=null,layer=null,routeData=null,loading=false;
  function loadLeaflet(){return new Promise((resolve,reject)=>{if(window.L)return resolve();const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";script.onload=()=>window.L?resolve():reject(Error("Leaflet no se inicializó"));script.onerror=()=>reject(Error("No se pudo descargar la biblioteca del mapa"));document.head.appendChild(script);});}
  async function draw(){
