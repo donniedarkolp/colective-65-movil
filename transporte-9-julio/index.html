@@ -144,7 +144,7 @@ try{
 const r=await fetch("/api/arribos?idParada="+encodeURIComponent(stop.identificador),{cache:"no-store"}),raw=await r.text();let data;try{data=JSON.parse(raw)}catch(e){throw Error("Respuesta no válida del servicio")}
 if(!r.ok)throw Error(data.error||"Error "+r.status);
 if(request!==arrivalRequestToken)return;
-const arrivals=(Array.isArray(data.arribos)?data.arribos:[]).filter(a=>is561?(Number(a.codigoLinea)===146||String(a.descripcionBandera||"").startsWith("561_")):is508?(Number(a.codigoLinea)===147||String(a.descripcionBandera||"").startsWith("508_")):isOeste?String(a.descripcionBandera||"").startsWith(String(activeRamal).match(/^\d+/)?.[0]+"_"):String(a.descripcionBandera||"").startsWith("65_"));
+const arrivals=(Array.isArray(data.arribos)?data.arribos:[]).filter(a=>is561?(Number(a.codigoLinea)===146||String(a.descripcionBandera||"").startsWith("561_")):is508?(Number(a.codigoLinea)===147||String(a.descripcionBandera||"").startsWith("508_")):isOeste?(Number(a.codigoLinea)===141&&String(a.descripcionCortaBandera||"").trim().startsWith(String(activeRamal).match(/^\d+/)?.[0]||"__")):String(a.descripcionBandera||"").startsWith("65_"));
 if(map&&window.L){
 if(window.liveVehicleLayer)window.liveVehicleLayer.clearLayers();else window.liveVehicleLayer=L.layerGroup().addTo(map);
 arrivals.forEach(a=>{const lat=Number(a.latitud),lng=Number(a.longitud);if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat!==0&&lng!==0){L.circleMarker([lat,lng],{radius:8,color:"#fff",weight:2,fillColor:"#f2b632",fillOpacity:1}).bindPopup('<strong>'+esc(activeLineName)+' '+esc(a.descripcionCortaBandera||"")+'</strong><br>'+esc(a.descripcionCartelBandera||a.descripcionBandera||"")+'<br>'+esc(formatArrival(a))).addTo(window.liveVehicleLayer)}})
