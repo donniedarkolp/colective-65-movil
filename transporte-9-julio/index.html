@@ -36,7 +36,25 @@ const r=await fetch("./recorridos-65.json",{cache:"no-store"});if(!r.ok)throw Er
 stopData={tipo:"paradas-reales",ida:{titulo:"Romero → Plaza Moreno",paradas:route65.ida.paradas.map(p=>p.identificador||p.descripcion)},vuelta:{titulo:"Plaza Moreno → Romero",paradas:route65.vuelta.paradas.map(p=>p.identificador||p.descripcion)}};
 return stopData
 }
-if(lineId==="561"){const r=await fetch("./recorrido-561.json",{cache:"no-store"});if(!r.ok)throw Error("No se pudo cargar 561");const route=await r.json();stopData={tipo:"referencias",ida:{titulo:"Plaza Moreno → Parque Industrial",paradas:route.ida},vuelta:{titulo:"Parque Industrial → Plaza Moreno",paradas:route.vuelta},nota:route.nota};return stopData}
+if(lineId==="561"){
+const r=await fetch("/api/recorridos",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({codigoLinea:"146"}),cache:"no-store"});
+const payload=await r.json().catch(()=>({}));
+if(!r.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos oficiales de Cuándo Llega");
+const recorridos=Array.isArray(payload.recorridos)?payload.recorridos:[];
+const parseDesc=x=>String(x.descripcion||"").split(";");
+const ida=recorridos.find(x=>/PARQUE INDUSTRIAL/i.test(parseDesc(x)[2]||x.descripcion||"")||/561_I/i.test(parseDesc(x)[1]||""));
+const vuelta=recorridos.find(x=>/LA PLATA/i.test(parseDesc(x)[2]||x.descripcion||"")||/561_V/i.test(parseDesc(x)[1]||""));
+if(!ida||!vuelta)throw Error("Cuándo Llega respondió, pero no se identificaron ambos sentidos del 561");
+const normalize=(route,title)=>({
+titulo:title,
+puntos:route.puntos.map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
+paradas:route.paradas.map(p=>({name:p.descripcion||p.identificador||"Parada",id:p.identificador||"",lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng))
+});
+const a=normalize(ida,"Plaza Moreno → Parque Industrial"),v=normalize(vuelta,"Parque Industrial → La Plata");
+if(!a.puntos.length||!v.puntos.length||!a.paradas.length||!v.paradas.length)throw Error("El recorrido oficial llegó sin puntos o paradas geolocalizadas");
+stopData={tipo:"oficial",ida:a,vuelta:v,fuente:payload.fuente||"Cuándo Llega"};
+return stopData
+}
 throw Error("Todavía no hay datos para esta línea y ramal")
 }
 function makeKey(direction,index){return activeLineId+"-"+activeRamal+"-"+direction+"-"+index}
@@ -67,20 +85,22 @@ document.getElementById("stopFavorite").addEventListener("click",()=>{toggleMapF
 if(is65){loadStopArrivals(index);if(arrivalsTimer)clearInterval(arrivalsTimer);arrivalsTimer=setInterval(()=>{if(selectedStop===index)loadStopArrivals(index)},30000);document.getElementById("refreshArrivals").addEventListener("click",()=>loadStopArrivals(index))}
 if(map&&markers[index]){map.setView(markers[index].getLatLng(),Math.max(map.getZoom(),15));markers[index].openPopup()}
 }
-function popupHtml(index,name){const key=makeKey(activeDirection,index),saved=favorites.some(x=>x.key===key),real65=activeLineId==="oeste"&&String(activeRamal)==="65";return '<strong>Parada '+(index+1)+'</strong><br>'+esc(name)+'<br><small>'+(real65?"Coordenada del recorrido original":"Ubicación aproximada")+'</small><br><button type="button" class="map-fav '+(saved?"saved":"")+'" data-stop="'+index+'">'+(saved?"★ Quitar de favoritas":"☆ Agregar a favoritas")+'</button>'}
+function popupHtml(index,name){const key=makeKey(activeDirection,index),saved=favorites.some(x=>x.key===key),real65=activeLineId==="oeste"&&String(activeRamal)==="65";return '<strong>Parada '+(index+1)+'</strong><br>'+esc(name)+'<br><small>'+(real65?"Coordenada del recorrido original":activeLineId==="561"?"Coordenada oficial de Cuándo Llega":"Ubicación aproximada")+'</small><br><button type="button" class="map-fav '+(saved?"saved":"")+'" data-stop="'+index+'">'+(saved?"★ Quitar de favoritas":"☆ Agregar a favoritas")+'</button>'}
 function toggleMapFavorite(index){const name=stopData[activeDirection].paradas[index],key=makeKey(activeDirection,index),saved=favorites.some(x=>x.key===key);if(saved){favorites=favorites.filter(x=>x.key!==key)}else{favorites.push({key,name,direction:activeDirection,index,line:activeLineName,lineId:activeLineId,ramal:activeRamal})}try{saveFavs()}catch(e){console.error("No se pudo guardar en este dispositivo",e)}updateFavoritesCount();if(map&&markers[index]){if(activeLineId==="oeste"&&String(activeRamal)==="65"){markers.forEach((m,i)=>{const isFav=favorites.some(x=>x.key===makeKey(activeDirection,i));m.setStyle({radius:selectedStop===i?8:5,fillColor:isFav?"#f29c38":(activeDirection==="ida"?"#e35a5a":"#4c91e8")})})}else{markers.forEach((m,i)=>m.setIcon(pinIcon(i,activeDirection)))}markers[index].setPopupContent(popupHtml(index,name)).openPopup()}}
 function pinIcon(i,d){const key=makeKey(d,i),fav=favorites.some(x=>x.key===key),sel=selectedStop===i;return L.divIcon({className:"",html:'<div class="pin '+(fav?"fav ":"")+(sel?"selected":"")+'">'+(i+1)+'</div>',iconSize:[28,28],iconAnchor:[14,14]})}
 function renderMap(focusIndex=null){
 clearMap();if(arrivalsTimer){clearInterval(arrivalsTimer);arrivalsTimer=null}selectedStop=null;
 const is65=activeLineId==="oeste"&&String(activeRamal)==="65";
-detail.innerHTML='<strong>Línea '+esc(activeLineName)+' · Ramal '+esc(activeRamal)+'</strong><div class="tabs"><button class="tab '+(activeDirection==="ida"?"active":"")+'" id="tabIda">Ida · '+esc(stopData.ida.titulo)+'</button><button class="tab '+(activeDirection==="vuelta"?"active":"")+'" id="tabVuelta">Vuelta · '+esc(stopData.vuelta.titulo)+'</button><button class="tab" id="tabFav">★ Favoritas ('+favorites.length+')</button></div><p class="muted" id="mapCount">Cargando paradas…</p><div class="mapwrap"><div id="routeMap" class="map"></div></div><p class="mapnote">'+(is65?"Trazado y coordenadas de las paradas tomados del proyecto original de Colectivo 65. Los arribos se consultan al seleccionar una parada. ":stopData.tipo==="referencias"?"En 561 se muestran las paradas de referencia del mapa público de Moovit. Las posiciones del mapa son aproximadas: no son coordenadas oficiales de la empresa. ":"Mapa orientativo: las posiciones no están validadas por la empresa.")+'</p><div id="stopCard" class="stopcard"><p class="muted">Tocá una parada en el mapa para ver sus datos y consultar arribos.</p></div>';
+detail.innerHTML='<strong>Línea '+esc(activeLineName)+' · Ramal '+esc(activeRamal)+'</strong><div class="tabs"><button class="tab '+(activeDirection==="ida"?"active":"")+'" id="tabIda">Ida · '+esc(stopData.ida.titulo)+'</button><button class="tab '+(activeDirection==="vuelta"?"active":"")+'" id="tabVuelta">Vuelta · '+esc(stopData.vuelta.titulo)+'</button><button class="tab" id="tabFav">★ Favoritas ('+favorites.length+')</button></div><p class="muted" id="mapCount">Cargando paradas…</p><div class="mapwrap"><div id="routeMap" class="map"></div></div><p class="mapnote">'+(is65?"Trazado y coordenadas de las paradas tomados del proyecto original de Colectivo 65. Los arribos se consultan al seleccionar una parada. ":is561?"Trazado, puntos y coordenadas de paradas recuperados de Cuándo Llega para el recorrido oficial 561. ":"Mapa orientativo: las posiciones no están validadas por la empresa.")+'</p><div id="stopCard" class="stopcard"><p class="muted">Tocá una parada en el mapa para ver sus datos y consultar arribos.</p></div>';
 document.getElementById("tabIda").addEventListener("click",()=>{activeDirection="ida";renderMap()});document.getElementById("tabVuelta").addEventListener("click",()=>{activeDirection="vuelta";renderMap()});document.getElementById("tabFav").addEventListener("click",showFavs);
-const names=stopData[activeDirection].paradas;
-const positions=is65?route65[activeDirection].paradas.map(p=>[Number(p.latitudParada),Number(p.longitudParada)]):coordsFor(activeDirection,names.length);
-document.getElementById("mapCount").textContent=names.length+(is65?" paradas con coordenadas del recorrido original":stopData.tipo==="referencias"?" paradas de referencia":" paradas")+" · "+(activeDirection==="ida"?"Sentido ida":"Sentido vuelta");
+const route=stopData[activeDirection],is561=activeLineId==="561";
+const names=is561?route.paradas.map(p=>p.name):route.paradas;
+const positions=is65?route65[activeDirection].paradas.map(p=>[Number(p.latitudParada),Number(p.longitudParada)]):is561?route.paradas.map(p=>[p.lat,p.lng]):coordsFor(activeDirection,names.length);
+document.getElementById("mapCount").textContent=names.length+(is65?" paradas con coordenadas del recorrido original":is561?" paradas oficiales geolocalizadas":" paradas")+" · "+(activeDirection==="ida"?"Sentido ida":"Sentido vuelta");
 map=L.map("routeMap",{zoomControl:true,scrollWheelZoom:false});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
 let pathPositions=positions;
 if(is65){pathPositions=route65[activeDirection].puntos.map(p=>[Number(p.latitud),Number(p.longitud)]);L.polyline(pathPositions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.9}).addTo(map)}
+else if(is561){pathPositions=route.puntos;L.polyline(pathPositions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.95}).addTo(map)}
 else{L.polyline(positions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.85,dashArray:"8 7"}).addTo(map)}
 const mapContainer=map.getContainer();mapContainer.addEventListener("click",event=>{const button=event.target.closest(".map-fav");if(!button)return;event.preventDefault();event.stopPropagation();toggleMapFavorite(Number(button.dataset.stop))},true);
 markers=names.map((name,i)=>{
@@ -96,7 +116,7 @@ try{
 activeLineId=line.id;activeLineName=line.nombre;activeRamal=b.textContent;
 await loadStopData(activeLineId,activeRamal);
 activeDirection="ida";renderMap()
-}catch(e){detail.insertAdjacentHTML("beforeend",'<p class="muted">No se pudo cargar el recorrido.</p>')}
+}catch(e){detail.insertAdjacentHTML("beforeend",'<p class="muted">No se pudo cargar el trazado oficial del 561: '+esc(e.message)+'. No se mostrará un recorrido aproximado.</p>')}
 }else if(false){
 try{
 const r=await fetch("./recorrido-561.json",{cache:"no-store"});if(!r.ok)throw Error();const route=await r.json();
