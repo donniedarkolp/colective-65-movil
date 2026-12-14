@@ -53,17 +53,20 @@ throw error;
 }
 async function loadStopData(lineId,ramal){
 if(lineId==="414"){
-const response=await fetch("./recorrido-414.json",{cache:"no-store"});
-if(!response.ok)throw Error("No se pudo cargar el trazado oficial de la 414");
-const source=await response.json();
-const normalize=route=>({
-titulo:String(route.titulo||"414"),
-puntos:(route.puntos||[]).map(p=>[Number(p[0]),Number(p[1])]).filter(p=>p.every(Number.isFinite)),
-paradas:(route.paradas||[]).map(p=>({id:String(p.id||""),name:String(p.name||p.id||"Parada"),lat:Number(p.lat),lng:Number(p.lng)})).filter(p=>p.id&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
+const payload=await getRecorridos("148");
+const records=payload.recorridos.filter(x=>/^414_(I|V)$/i.test(String(x.abreviaturaBanderaSMP||"")));
+const idaRecord=records.find(x=>/^414_I$/i.test(String(x.abreviaturaBanderaSMP||"")));
+const vueltaRecord=records.find(x=>/^414_V$/i.test(String(x.abreviaturaBanderaSMP||"")));
+if(!idaRecord||!vueltaRecord)throw Error("Cuándo Llega no devolvió los dos sentidos oficiales 414_I y 414_V");
+const normalize=(route,titulo)=>({
+titulo,
+puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
+paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>p.id&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
 });
-const ida=normalize(source.ida),vuelta=normalize(source.vuelta);
-if(ida.puntos.length<2||vuelta.puntos.length<2)throw Error("El archivo oficial de la 414 no contiene ambos trazados completos");
-stopData={tipo:"oficial",fuente:source.fuente,ida,vuelta};
+const ida=normalize(idaRecord,"Hacia Florencio Varela"),vuelta=normalize(vueltaRecord,"Hacia La Plata");
+if(ida.puntos.length<2||vuelta.puntos.length<2)throw Error("Los recorridos oficiales de la 414 no contienen suficientes puntos geográficos");
+if(!ida.paradas.length||!vuelta.paradas.length)throw Error("Cuándo Llega no devolvió paradas geolocalizadas para ambos sentidos");
+stopData={tipo:"oficial",fuente:"Cuándo Llega",ida,vuelta};
 return stopData
 }
 if(lineId==="508"){
