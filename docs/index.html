@@ -53,7 +53,12 @@ function getStaticRoute(){
  if(activeLine.id==="561"){const wanted=direction==="ida"?/PARQUE INDUSTRIAL/i:/LA PLATA/i;const x=r561.find(v=>wanted.test(v.descripcion||v.abreviaturaBanderaSMP||""));if(!x)return null;return {title:"561 · Punto a Punto",points:x.puntos.map(p=>[+p[0],+p[1]]),stops:x.paradas.map(p=>({id:p.id,name:p.name||p.id,lat:+p.lat,lng:+p.lng}))};}
  return null;
 }
-function loadRoute(){
+async function loadRoute(){
+ try{
+  if(activeLine.id==="oeste"&&activeRamal==="65"&&!r65)r65=await loadData("recorridos-65.json");
+  if(activeLine.id==="414"&&!r414)r414=await loadData("recorrido-414.json");
+  if(activeLine.id==="561"&&!r561)r561=await loadData("recorridos-561.json");
+ }catch(err){$("mapInfo").textContent="No se pudieron cargar los datos del recorrido: "+err.message;return;}
  route=getStaticRoute();selectedStop=null;$("stopCard").hidden=true;$("schedulePanel").hidden=true;
  if(!route){$("mapInfo").textContent="El catálogo de esta línea está disponible, pero su recorrido detallado todavía requiere consultar el servicio de datos. No se dibuja un recorrido aproximado.";if(map){if(routeLayer)routeLayer.remove();routeLayer=null}return;}
  $("routeTitle").textContent=route.title+" · "+(direction==="ida"?"Ida":"Vuelta");$("mapInfo").textContent=route.stops.length+" paradas disponibles · Trazado guardado del proyecto.";
