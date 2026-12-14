@@ -3,8 +3,8 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
 
   const codigoLinea = String((req.body && req.body.codigoLinea) || "");
-  // IDs internos confirmados durante la investigación: 561 = 146.
-  const lineasPermitidas = new Set(["146"]);
+  // IDs internos confirmados: 561 = 146 y 508 = 147.
+  const lineasPermitidas = new Set(["146", "147"]);
   if (!lineasPermitidas.has(codigoLinea)) {
     return res.status(400).json({ error: "Código de línea todavía no validado" });
   }
@@ -21,16 +21,21 @@ export default async function handler(req, res) {
       html.match(/name=["']__RequestVerificationToken["'][^>]*value=["']([^"']+)["']/i);
     if (!tokenMatch) return res.status(502).json({ error: "Cuándo Llega no entregó el token CSRF esperado" });
 
-    const cookie = (page.headers.get("set-cookie") || "").split(",").map(v => v.split(";")[0]).filter(Boolean).join("; ");
+    let cookies = [];
+    if (typeof page.headers.getSetCookie === "function") cookies = page.headers.getSetCookie();
+    else cookies = (page.headers.get("set-cookie") || "").split(/,(?=[^;]+=[^;]+)/).filter(Boolean);
+    const cookieHeader = cookies.map(value => value.split(";")[0]).filter(Boolean).join("; ");
+
     const upstream = await fetch(pageUrl + "?handler=RecuperarRecorridos", {
       method: "POST",
       headers: {
         "Accept": "application/json",
         "Content-Type": "application/json",
         "RequestVerificationToken": tokenMatch[1],
-        ...(cookie ? { Cookie: cookie } : {})
+        ...(cookieHeader ? { Cookie: cookieHeader } : {})
       },
-      body: JSON.stringify({ codigoLinea })
+      body: JSON.stringify({ codigoLinea }),
+      cache: "no-store"
     });
 
     const raw = await upstream.text();
