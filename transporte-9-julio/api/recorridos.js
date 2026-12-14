@@ -9,7 +9,7 @@ export default async function handler(req, res) {
       ? (req.query && req.query.codigoLinea) || ""
       : (req.body && req.body.codigoLinea) || ""
   );
-  const lineasPermitidas = new Set(["146", "147"]);
+  const lineasPermitidas = new Set(["141", "146", "147"]);
   if (!lineasPermitidas.has(codigoLinea)) {
     return res.status(400).json({ error: "Código de línea no permitido" });
   }
