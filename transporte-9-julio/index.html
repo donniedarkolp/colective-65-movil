@@ -13,7 +13,7 @@
 <button type="button" class="line" data-line-id="oeste"><strong>Oeste</strong><span>24 ramales publicados</span></button>
 <button type="button" class="line" data-line-id="215"><strong>215</strong><span>Ramales A, B, C, D y El Peligro · mapa oficial</span></button>
 <button type="button" class="line" data-line-id="225"><strong>225</strong><span>Gómez y variantes Haras del Sur · mapa oficial</span></button>
-<button type="button" class="line" data-line-id="414"><strong>414</strong><span>Servicio regional · recorrido en validación</span></button>
+<button type="button" class="line" data-line-id="414"><strong>414</strong><span>Florencio Varela · primera parada verificada</span></button>
 <button type="button" class="line" data-line-id="508"><strong>508</strong><span>Punto a Punto · semirrápido</span></button>
 <button type="button" class="line" data-line-id="561"><strong>561</strong><span>Punto a Punto · semirrápido</span></button>
 <button type="button" class="line" data-line-id="universitaria"><strong>Universitaria</strong><span>2 variantes de regreso · recorrido oficial</span></button>
@@ -52,6 +52,11 @@ throw error;
 }
 }
 async function loadStopData(lineId,ramal){
+if(lineId==="414"){
+if(!String(ramal).includes("Florencio Varela"))throw Error("El único ramal validado por ahora es 414 · Florencio Varela");
+stopData={tipo:"paradas-reales",fuente:"Cuándo Llega · parada confirmada",ida:{titulo:"Hacia Florencio Varela",puntos:[[-34.906329,-57.975025]],paradas:[{id:"LP1500",name:"Avenida 13 y Avenida 32",lat:-34.906329,lng:-57.975025}]},vuelta:{titulo:"Regreso · pendiente de validar",puntos:[[-34.906329,-57.975025]],paradas:[{id:"LP1500",name:"Avenida 13 y Avenida 32",lat:-34.906329,lng:-57.975025}]}};
+return stopData
+}
 if(lineId==="oeste"&&String(ramal)==="65"){
 const r=await fetch("./recorridos-65.json",{cache:"no-store"});if(!r.ok)throw Error("No se pudo cargar el recorrido original de Oeste 65");route65=await r.json();
 stopData={tipo:"paradas-reales",ida:{titulo:"Romero → Plaza Moreno",paradas:route65.ida.paradas.map(p=>p.identificador||p.descripcion)},vuelta:{titulo:"Plaza Moreno → Romero",paradas:route65.vuelta.paradas.map(p=>p.identificador||p.descripcion)}};
@@ -201,7 +206,7 @@ async function loadStopArrivals(index){
 const is561=activeLineId==="561",is65=activeLineId==="oeste"&&String(activeRamal)==="65",isOeste=activeLineId==="oeste",isProvincial=activeLineId==="215"||activeLineId==="225",isUni=activeLineId==="universitaria",is414=activeLineId==="414";
 const is508=activeLineId==="508";
 const routeStop=(is561||is508||isProvincial||isUni||is414||(isOeste&&!is65))?stopData[activeDirection].paradas[index]:null;
-const stop=(is561||is508||isProvincial||isUni||(isOeste&&!is65))?{identificador:routeStop&&routeStop.id}:route65&&route65[activeDirection]&&route65[activeDirection].paradas[index];
+const stop=(is561||is508||isProvincial||isUni||is414||(isOeste&&!is65))?{identificador:routeStop&&routeStop.id}:route65&&route65[activeDirection]&&route65[activeDirection].paradas[index];
 const box=document.getElementById("arrivalResults");if(!box)return;
 const previousResults=box.innerHTML;
 if(!stop||!/^LP\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador válido para consultar arribos.</p>';return}
@@ -210,7 +215,7 @@ try{
 const r=await fetch("/api/arribos?idParada="+encodeURIComponent(stop.identificador),{cache:"no-store"}),raw=await r.text();let data;try{data=JSON.parse(raw)}catch(e){throw Error("Respuesta no válida del servicio")}
 if(!r.ok)throw Error(data.error||"Error "+r.status);
 if(request!==arrivalRequestToken)return;
-const arrivals=(Array.isArray(data.arribos)?data.arribos:[]).filter(a=>is561?(Number(a.codigoLinea)===146||String(a.descripcionBandera||"").startsWith("561_")):is508?(Number(a.codigoLinea)===147||String(a.descripcionBandera||"").startsWith("508_")):isOeste?(Number(a.codigoLinea)===141&&String(a.descripcionCortaBandera||"").trim().startsWith(String(activeRamal).match(/^\d+/)?.[0]||"__")):isProvincial?(Number(a.codigoLinea)===141&&String(a.descripcionCortaBandera||a.descripcionBandera||"").trim().startsWith(activeLineId)):isUni?(Number(a.codigoLinea)===144||String(a.descripcionBandera||"").startsWith("UNI_")):is414?(Number(a.codigoLinea)===145||String(a.descripcionBandera||"").startsWith("414_")):String(a.descripcionBandera||"").startsWith("65_"));
+const arrivals=(Array.isArray(data.arribos)?data.arribos:[]).filter(a=>is561?(Number(a.codigoLinea)===146||String(a.descripcionBandera||"").startsWith("561_")):is508?(Number(a.codigoLinea)===147||String(a.descripcionBandera||"").startsWith("508_")):isOeste?(Number(a.codigoLinea)===141&&String(a.descripcionCortaBandera||"").trim().startsWith(String(activeRamal).match(/^\d+/)?.[0]||"__")):isProvincial?(Number(a.codigoLinea)===141&&String(a.descripcionCortaBandera||a.descripcionBandera||"").trim().startsWith(activeLineId)):isUni?(Number(a.codigoLinea)===144||String(a.descripcionBandera||"").startsWith("UNI_")):is414?(Number(a.codigoLinea)===148||String(a.descripcionBandera||"").startsWith("414_")):String(a.descripcionBandera||"").startsWith("65_"));
 if(map&&window.L){
 if(window.liveVehicleLayer)window.liveVehicleLayer.clearLayers();else window.liveVehicleLayer=L.layerGroup().addTo(map);
 arrivals.forEach(a=>{const lat=Number(a.latitud),lng=Number(a.longitud);if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat!==0&&lng!==0){L.circleMarker([lat,lng],{radius:8,color:"#fff",weight:2,fillColor:"#f2b632",fillOpacity:1}).bindPopup('<strong>'+esc(activeLineName)+' '+esc(a.descripcionCortaBandera||"")+'</strong><br>'+esc(a.descripcionCartelBandera||a.descripcionBandera||"")+'<br>'+esc(formatArrival(a))).addTo(window.liveVehicleLayer)}})
