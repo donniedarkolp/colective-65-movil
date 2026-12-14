@@ -16,7 +16,7 @@
 <button type="button" class="line" data-line-id="414"><strong>414</strong><span>Servicio regional · recorrido en validación</span></button>
 <button type="button" class="line" data-line-id="508"><strong>508</strong><span>Punto a Punto · semirrápido</span></button>
 <button type="button" class="line" data-line-id="561"><strong>561</strong><span>Punto a Punto · semirrápido</span></button>
-<button type="button" class="line" data-line-id="universitaria"><strong>Universitaria</strong><span>Recorrido oficial pendiente de validar</span></button>
+<button type="button" class="line" data-line-id="universitaria"><strong>Universitaria</strong><span>2 variantes de regreso · recorrido oficial</span></button>
 </section>
 <section id="detail" class="panel" aria-live="polite"><strong>Seleccioná una línea para ver sus ramales.</strong><p class="muted">Estamos preparando el catálogo de recorridos y paradas.</p></section>
 <div class="notice">Los recorridos se muestran con datos oficiales cuando están disponibles. Las líneas pendientes de validación se identificarán como orientativas.</div>
@@ -139,29 +139,6 @@ paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||"").replace(/\s+
 const ida=normalize(idaRecord,lineId==="215"?"Hacia "+(ramal==="El Peligro"?"El Peligro":ramal.split("·").pop().trim()):"Hacia "+ramal);
 const vuelta=normalize(vueltaRecord,"Regreso a La Plata");
 if(!ida.puntos.length||!vuelta.puntos.length||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido oficial no contiene puntos o paradas geolocalizadas suficientes");
-stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega · consulta en vivo"};
-return stopData
-}
-if(lineId==="414"){
-const response=await fetch("/api/recorridos?codigoLinea=145",{cache:"no-store"});
-const payload=await response.json();
-if(!response.ok)throw Error(payload.error||"No se pudo recuperar el recorrido oficial de la 414");
-if(!Array.isArray(payload.recorridos))throw Error(payload.diagnostico||"Cuándo Llega no devolvió recorridos utilizables para la 414");
-const records=payload.recorridos.filter(x=>/^414(?:_|$)/i.test(String(x.abreviaturaBanderaSMP||"")));
-const directionOf=route=>{
-const code=String(route.puntos?.[0]?.abreviaturaBanderaSMP||"").trim().toUpperCase();
-return /I$/.test(code)?"ida":/V$/.test(code)?"vuelta":null;
-};
-const idaRecord=records.filter(x=>directionOf(x)==="ida").sort((a,b)=>(b.paradas?.length||0)-(a.paradas?.length||0))[0];
-const vueltaRecord=records.filter(x=>directionOf(x)==="vuelta").sort((a,b)=>(b.paradas?.length||0)-(a.paradas?.length||0))[0];
-if(!idaRecord||!vueltaRecord)throw Error("El feed consultado no contiene un par ida/vuelta identificable para la línea 414");
-const normalize=(route,title)=>({
-titulo:title,
-puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
-paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||"").replace(/\s+/g,""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>/^LP\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
-});
-const ida=normalize(idaRecord,"Sentido ida"),vuelta=normalize(vueltaRecord,"Sentido vuelta");
-if(!ida.puntos.length||!vuelta.puntos.length||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido 414 no contiene puntos o paradas geolocalizadas suficientes");
 stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega · consulta en vivo"};
 return stopData
 }
