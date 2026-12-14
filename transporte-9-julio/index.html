@@ -230,13 +230,23 @@ const button=document.querySelector('[data-line-id="'+m.line.id+'"]');if(button)
 }));
 });
 }
-let geoWatchId=null,userLatLng=null,userLocationMarker=null;
-function startLocationTracking(){
-if(!navigator.geolocation||geoWatchId!==null)return;
-geoWatchId=navigator.geolocation.watchPosition(position=>{
+let locationRequested=false,userLatLng=null,userLocationMarker=null;
+function showUserLocationOnMap(){
+if(userLatLng&&map&&window.L){
+if(userLocationMarker)map.removeLayer(userLocationMarker);
+userLocationMarker=L.circleMarker(userLatLng,{radius:9,color:"#fff",weight:3,fillColor:"#1597f6",fillOpacity:1}).addTo(map).bindPopup("Tu ubicación actual");
+return;
+}
+if(locationRequested||!navigator.geolocation)return;
+locationRequested=true;
+navigator.geolocation.getCurrentPosition(position=>{
 userLatLng=[position.coords.latitude,position.coords.longitude];
-if(map&&window.L){if(userLocationMarker)map.removeLayer(userLocationMarker);userLocationMarker=L.circleMarker(userLatLng,{radius:9,color:"#fff",weight:3,fillColor:"#1597f6",fillOpacity:1}).addTo(map).bindPopup("Tu ubicación actual");}
-},error=>{console.info("Ubicación no disponible o permiso no concedido",error.message)},{enableHighAccuracy:true,maximumAge:10000,timeout:15000});
+if(map&&window.L){
+if(userLocationMarker)map.removeLayer(userLocationMarker);
+userLocationMarker=L.circleMarker(userLatLng,{radius:9,color:"#fff",weight:3,fillColor:"#1597f6",fillOpacity:1}).addTo(map).bindPopup("Tu ubicación actual");
+const bounds=L.latLngBounds([map.getCenter(),userLatLng]);map.fitBounds(bounds.pad(.25),{maxZoom:16});
+}
+},error=>{console.info("No se pudo obtener la ubicación en la consulta única",error.message)},{enableHighAccuracy:true,maximumAge:0,timeout:12000});
 }
 function formatArrival(a){const value=String(a&&a.tiempoRestanteArribo||"Sin dato");const m=value.match(/\d+/);return m?m[0]+" min":value}
 async function loadStopArrivals(index){
@@ -286,7 +296,7 @@ const route=stopData[activeDirection];
 const names=(is561||is508||isProvincial||isUni||is414||isOeste)?route.paradas.map((p,i)=>String(p.id||p.name||("Parada "+(i+1)))):route.paradas;
 const positions=is65?route65[activeDirection].paradas.map(p=>[Number(p.latitudParada),Number(p.longitudParada)]):(is561||is508||isProvincial||isUni||is414||isOeste)?route.paradas.map(p=>[p.lat,p.lng]):coordsFor(activeDirection,names.length);
 document.getElementById("mapCount").textContent=names.length+(is65?" paradas con coordenadas del recorrido original":(is561||is508||isProvincial||isUni||is414||isOeste)?" paradas oficiales geolocalizadas":" paradas")+" · "+(activeDirection==="ida"?"Sentido ida":"Sentido vuelta");
-map=L.map("routeMap",{zoomControl:true,scrollWheelZoom:false});startLocationTracking();L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+map=L.map("routeMap",{zoomControl:true,scrollWheelZoom:false});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
 let pathPositions=positions;
 if(is65){pathPositions=route65[activeDirection].puntos.map(p=>[Number(p.latitud),Number(p.longitud)]);L.polyline(pathPositions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.9}).addTo(map)}
 else if(is561||is508||isProvincial||isUni||is414||isOeste){pathPositions=route.puntos;L.polyline(pathPositions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.95}).addTo(map)}
@@ -297,7 +307,7 @@ const isFav=favorites.some(x=>x.key===makeKey(activeDirection,i));
 if(is65||is561||is508||isProvincial||isUni||is414||isOeste){const marker=L.circleMarker(positions[i],{radius:5,color:"#fff",weight:2,fillColor:isFav?"#f29c38":(activeDirection==="ida"?"#e35a5a":"#4c91e8"),fillOpacity:1}).addTo(map).bindPopup(popupHtml(i,name));marker.on("click",()=>selectStop(i));return marker}
 const marker=L.marker(positions[i],{icon:pinIcon(i,activeDirection)}).addTo(map).bindPopup(popupHtml(i,name));marker.on("click",()=>selectStop(i));return marker
 });
-const bounds=L.latLngBounds(pathPositions.concat(positions));if(userLatLng)bounds.extend(userLatLng);map.fitBounds(bounds.pad(.08),{maxZoom:15});if(userLatLng)userLocationMarker=L.circleMarker(userLatLng,{radius:9,color:"#fff",weight:3,fillColor:"#1597f6",fillOpacity:1}).addTo(map).bindPopup("Tu ubicación actual");setTimeout(()=>map.invalidateSize(),100);if(focusIndex!==null&&names[focusIndex])selectStop(focusIndex)
+const bounds=L.latLngBounds(pathPositions.concat(positions));if(userLatLng)bounds.extend(userLatLng);map.fitBounds(bounds.pad(.08),{maxZoom:15});if(userLatLng)showUserLocationOnMap();setTimeout(()=>map.invalidateSize(),100);if(focusIndex!==null&&names[focusIndex])selectStop(focusIndex)
 }
 function select(line,button){document.querySelectorAll(".line").forEach(x=>x.classList.remove("active"));button.classList.add("active");const ramales=line.ramales||[];detail.innerHTML="<strong>"+esc(line.nombre)+"</strong><p class='muted'>"+esc(line.estado)+"</p>"+(ramales.length?'<div class="ramales">'+ramales.map(x=>'<button class="ramal" type="button">'+esc(x)+'</button>').join("")+'</div>':"<p class='muted'>Los ramales y recorridos detallados se incorporarán cuando estén verificados.</p>");detail.querySelectorAll(".ramal").forEach(b=>b.addEventListener("click",async()=>{
 if(line.id==="oeste"||line.id==="561"||line.id==="508"||line.id==="215"||line.id==="225"||line.id==="universitaria"||line.id==="414"){
@@ -317,6 +327,6 @@ detail.innerHTML="<strong>"+esc(line.nombre)+" · "+esc(b.textContent)+"</strong
 }))
 }
 root.querySelectorAll("[data-line-id]").forEach(b=>{const line=data.lineas.find(x=>x.id===b.dataset.lineId)||{id:b.dataset.lineId,nombre:b.querySelector("strong").textContent,ramales:[],estado:"Detalle pendiente de incorporar"};b.addEventListener("click",()=>select(line,b))});
-const favoritesTop=document.getElementById("favoritesTop"),favoritesCount=document.getElementById("favoritesCount");function updateFavoritesCount(){favoritesCount.textContent=favorites.length+" guardadas"}favoritesTop.addEventListener("click",showFavs);setupSearch();startLocationTracking();renderQuickFavorites();updateFavoritesCount();
+const favoritesTop=document.getElementById("favoritesTop"),favoritesCount=document.getElementById("favoritesCount");function updateFavoritesCount(){favoritesCount.textContent=favorites.length+" guardadas"}favoritesTop.addEventListener("click",showFavs);setupSearch();showUserLocationOnMap();renderQuickFavorites();updateFavoritesCount();
 })();
 </script></body></html>
