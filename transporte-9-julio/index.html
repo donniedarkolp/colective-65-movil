@@ -67,7 +67,7 @@ function showFavs(){const panel=document.getElementById("favoritesPanel");panel.
 function formatArrival(a){const value=String(a&&a.tiempoRestanteArribo||"Sin dato");const m=value.match(/\d+/);return m?m[0]+" min":value}
 async function loadStopArrivals(index){
 const stop=route65&&route65[activeDirection]&&route65[activeDirection].paradas[index],box=document.getElementById("arrivalResults");if(!box)return;
-if(!stop||!/^LP\\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador de consulta de arribos.</p>';return}
+if(!stop||!/^LP\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador de consulta de arribos.</p>';return}
 const token=++arrivalRequestToken;box.innerHTML='<p class="muted">Consultando arribos en tiempo real…</p>';
 try{
 const r=await fetch("/api/arribos?idParada="+encodeURIComponent(stop.identificador),{cache:"no-store"}),raw=await r.text();let data;try{data=JSON.parse(raw)}catch(e){throw Error("Respuesta no válida del servicio")}
