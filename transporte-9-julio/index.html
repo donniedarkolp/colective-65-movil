@@ -70,7 +70,7 @@ const is561=activeLineId==="561",is65=activeLineId==="oeste"&&String(activeRamal
 const routeStop=is561?stopData[activeDirection].paradas[index]:null;
 const stop=is561?{identificador:routeStop&&routeStop.id}:route65&&route65[activeDirection]&&route65[activeDirection].paradas[index];
 const box=document.getElementById("arrivalResults");if(!box)return;
-if(!stop||!/^LP\\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador válido para consultar arribos.</p>';return}
+if(!stop||!/^LP\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador válido para consultar arribos.</p>';return}
 const request=++arrivalRequestToken;box.innerHTML='<p class="muted">Consultando arribos en tiempo real…</p>';
 try{
 const r=await fetch("/api/arribos?idParada="+encodeURIComponent(stop.identificador),{cache:"no-store"}),raw=await r.text();let data;try{data=JSON.parse(raw)}catch(e){throw Error("Respuesta no válida del servicio")}
