@@ -138,6 +138,7 @@ const is508=activeLineId==="508";
 const routeStop=(is561||is508||(isOeste&&!is65))?stopData[activeDirection].paradas[index]:null;
 const stop=(is561||is508||(isOeste&&!is65))?{identificador:routeStop&&routeStop.id}:route65&&route65[activeDirection]&&route65[activeDirection].paradas[index];
 const box=document.getElementById("arrivalResults");if(!box)return;
+const previousResults=box.innerHTML;
 if(!stop||!/^LP\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador válido para consultar arribos.</p>';return}
 const request=++arrivalRequestToken;box.innerHTML='<p class="muted">Consultando arribos en tiempo real…</p>';
 try{
@@ -150,7 +151,7 @@ if(window.liveVehicleLayer)window.liveVehicleLayer.clearLayers();else window.liv
 arrivals.forEach(a=>{const lat=Number(a.latitud),lng=Number(a.longitud);if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat!==0&&lng!==0){L.circleMarker([lat,lng],{radius:8,color:"#fff",weight:2,fillColor:"#f2b632",fillOpacity:1}).bindPopup('<strong>'+esc(activeLineName)+' '+esc(a.descripcionCortaBandera||"")+'</strong><br>'+esc(a.descripcionCartelBandera||a.descripcionBandera||"")+'<br>'+esc(formatArrival(a))).addTo(window.liveVehicleLayer)}})
 }
 box.innerHTML=arrivals.length?'<div class="arrival-list">'+arrivals.map((a,i)=>'<div class="arrival-item"><strong>'+esc(formatArrival(a))+'</strong><span>'+esc(a.descripcionCortaBandera||activeLineName)+' · '+esc(a.descripcionCartelBandera||a.descripcionBandera||"Destino no informado")+'</span><span>'+(a.esAdaptado?"♿ Adaptado":"")+(a.esLleno?" · Completo":"")+'</span></div>').join("")+'</div><p class="muted">Ubicaciones de vehículos visibles en el mapa cuando hay coordenadas. Actualizado '+new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})+'</p>':'<p class="muted">Cuándo Llega no informa arribos del ramal '+esc(activeRamal)+' para esta parada en este momento.</p>';
-}catch(e){if(request===arrivalRequestToken)box.innerHTML='<p class="muted">No se pudieron consultar los arribos: '+esc(e.message)+'</p>'}
+}catch(e){if(request===arrivalRequestToken){const message='<p class="muted">No se pudo actualizar ahora: '+esc(e.message)+'. Se conservan los últimos datos disponibles; podés reintentar.</p>';box.innerHTML=previousResults.includes("arrival-item")?previousResults+message:'<p class="muted">No se pudieron consultar los arribos: '+esc(e.message)+'</p>'}}
 }
 function selectStop(index){
 const routeStop=stopData[activeDirection].paradas[index],is561=activeLineId==="561",is508=activeLineId==="508",isOeste=activeLineId==="oeste",is65=isOeste&&String(activeRamal)==="65";
