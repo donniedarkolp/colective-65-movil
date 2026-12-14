@@ -17,11 +17,11 @@ h2{font-size:18px;margin:0 0 12px;color:#dce7f7}.choices{display:grid;grid-templ
 @media(max-width:380px){body{padding-left:12px;padding-right:12px}.choice{font-size:11px;padding:10px 5px}.map{height:45vh;min-height:290px}}
 </style></head><body><main>
 <header class="brand"><div class="logo">🚌</div><div><h1>Viaje en Bondi</h1><p>La Plata · Líneas, recorridos y paradas</p></div></header>
-<div class="search-shell"><label class="searchbar"><span class="glass">⌕</span><input id="search" autocomplete="off" placeholder="Seleccioná una línea o buscá..." aria-label="Buscar línea, ramal o parada" aria-expanded="false" aria-controls="results"><button id="clear" type="button" aria-label="Limpiar búsqueda">×</button><button id="toggleSearch" class="dropdown-arrow" type="button" aria-label="Abrir menú">▾</button></label><div id="results" class="results" role="listbox" hidden></div></div>
+<div class="search-shell"><label for="lineSelect" style="display:block;margin:0 0 8px;color:#c8d5e8;font-size:14px">Seleccioná una línea</label><select id="lineSelect" class="searchbar" style="width:100%;height:52px;color:#fff;font-size:16px;padding:0 14px;appearance:auto"><option value="">Elegí una línea…</option></select></div>
 <section><h2>¿Hacia dónde vas?</h2><div id="quickFavs" class="choices"></div></section>
 <section class="panel"><h3>★ Tus paradas favoritas</h3><div id="favorites" class="favlist"><div class="empty">Todavía no guardaste paradas. Buscá una línea, elegí una parada y tocá la estrella.</div></div></section>
 <section class="panel"><h3>Elegí una línea</h3><div id="lines" class="linegrid"></div></section>
-<section id="routePanel" class="panel" hidden><h3 id="routeTitle">Recorrido</h3><div id="ramales" class="ramales"></div><div id="directions" class="directions"></div><div class="mapwrap"><div id="map" class="map"></div></div><p id="mapInfo" class="mapnote"></p><div id="stopCard" class="stopcard" hidden></div></section>
+<section id="routePanel" class="panel" hidden><h3 id="routeTitle">Recorrido</h3><div id="ramales" class="ramales"></div><div id="directions" class="directions"></div><div class="mapwrap"><div id="map" class="map"></div></div><p id="mapInfo" class="mapnote"></p><div id="stopCard" class="stopcard" hidden></div><section id="schedulePanel" class="stopcard" hidden><h3>Horarios y próximos arribos</h3><div id="scheduleContent" class="empty">Seleccioná una parada en el mapa para consultar los horarios.</div></section></section>
 <div class="notice">Vista previa de diseño en GitHub. Los mapas y paradas se muestran con los datos locales disponibles. Los arribos en tiempo real y la posición del colectivo requieren el servicio de Vercel; esta vista no simula esos datos. La ubicación del dispositivo solo se consulta si tocás «Mi ubicación» y se solicita una única vez.</div>
 </main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 (async()=>{
@@ -38,7 +38,8 @@ function renderFavorites(){
  box.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{favorites=favorites.filter(f=>f.key!==b.dataset.remove);saveFavs()});
  quick.querySelectorAll("[data-openfav]").forEach(b=>b.onclick=()=>openFavorite(b.dataset.openfav));
 }
-function renderLines(){ $("lines").innerHTML=lineMeta.map(l=>'<button class="line" data-line="'+esc(l.id)+'"><strong>'+esc(l.nombre)+'</strong><small>'+esc((l.ramales||[]).length+' ramales · '+l.estado)+'</small></button>').join("");$("lines").querySelectorAll("[data-line]").forEach(b=>b.onclick=()=>selectLine(b.dataset.line));}
+function renderLines(){ $("lineSelect").innerHTML='<option value="">Elegí una línea…</option>'+lineMeta.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nombre)+' · '+esc((l.ramales||[]).length)+' ramales</option>').join(""); $("lines").innerHTML=lineMeta.map(l=>'<button class="line" data-line="'+esc(l.id)+'"><strong>'+esc(l.nombre)+'</strong><small>'+esc((l.ramales||[]).length+' ramales · '+l.estado)+'</small></button>').join("");$("lines").querySelectorAll("[data-line]").forEach(b=>b.onclick=()=>selectLine(b.dataset.line));}
+$("lineSelect").addEventListener("change",e=>{if(e.target.value)selectLine(e.target.value);});
 function selectLine(id){activeLine=lineMeta.find(x=>x.id===id);activeRamal=(activeLine.ramales||[])[0]||"";direction="ida";$("routePanel").hidden=false;$("routeTitle").textContent="Línea "+activeLine.nombre;$("ramales").innerHTML=(activeLine.ramales||[]).map((r,i)=>'<button class="chip '+(i===0?'active':'')+'" data-ramal="'+i+'">'+esc(r)+'</button>').join("");$("ramales").querySelectorAll("[data-ramal]").forEach(b=>b.onclick=()=>{activeRamal=activeLine.ramales[+b.dataset.ramal];$("ramales").querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));loadRoute()});$("directions").innerHTML='<button class="chip active" data-dir="ida">Ida</button><button class="chip" data-dir="vuelta">Vuelta</button>';$("directions").querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{direction=b.dataset.dir;$("directions").querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));loadRoute()});loadRoute();$("routePanel").scrollIntoView({behavior:"smooth",block:"start"});}
 function getStaticRoute(){
  if(activeLine.id==="oeste"&&activeRamal==="65"){const x=r65[direction];return {title:"Oeste 65 · Ramal 65",points:x.puntos.map(p=>[+p.latitud,+p.longitud]),stops:x.paradas.map(p=>({id:p.identificador,name:p.descripcion||p.identificador,lat:+p.latitudParada,lng:+p.longitudParada}))};}
@@ -47,16 +48,16 @@ function getStaticRoute(){
  return null;
 }
 function loadRoute(){
- route=getStaticRoute();selectedStop=null;$("stopCard").hidden=true;
+ route=getStaticRoute();selectedStop=null;$("stopCard").hidden=true;$("schedulePanel").hidden=true;
  if(!route){$("mapInfo").textContent="El catálogo de esta línea está disponible, pero su recorrido detallado todavía requiere consultar el servicio de datos. No se dibuja un recorrido aproximado.";if(map){if(routeLayer)routeLayer.remove();routeLayer=null}return;}
  $("routeTitle").textContent=route.title+" · "+(direction==="ida"?"Ida":"Vuelta");$("mapInfo").textContent=route.stops.length+" paradas disponibles · Trazado guardado del proyecto.";
  if(!map){map=L.map("map",{scrollWheelZoom:false}).setView([-34.92,-57.96],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}
  if(routeLayer)routeLayer.remove();routeLayer=L.featureGroup().addTo(map);stopMarkers=[];
  if(route.points.length>1)L.polyline(route.points,{color:"#f2b632",weight:5,opacity:.92}).addTo(routeLayer);
- route.stops.forEach((s,i)=>{if(!Number.isFinite(s.lat)||!Number.isFinite(s.lng))return;const m=L.marker([s.lat,s.lng],{icon:L.divIcon({className:"",html:'<div class="pin">'+(i+1)+'</div>',iconSize:[27,27],iconAnchor:[13,13]})}).addTo(routeLayer).bindPopup("<b>"+esc(s.name)+"</b><br>"+esc(s.id));m.on("click",()=>selectStop(i));stopMarkers.push({marker:m,index:i,stop:s});});
+ route.stops.forEach((s,i)=>{if(!Number.isFinite(s.lat)||!Number.isFinite(s.lng))return;const m=L.marker([s.lat,s.lng],{icon:L.divIcon({className:"",html:'<div class="pin">'+(i+1)+'</div>',iconSize:[27,27],iconAnchor:[13,13]})}).addTo(routeLayer).bindPopup("<b>"+esc(s.name)+"</b><br>"+esc(s.id));m.bindPopup("<b>"+esc(s.name)+"</b><br>"+esc(s.id)+"<br><button type='button' data-stop-index='"+i+"'>★ Agregar a favoritos</button>");m.on("click",()=>selectStop(i));m.on("popupopen",ev=>{const b=ev.popup.getElement().querySelector("[data-stop-index]");if(b)b.onclick=()=>{selectStop(i);map.closePopup();};});stopMarkers.push({marker:m,index:i,stop:s});});
  if(routeLayer.getLayers().length)map.fitBounds(routeLayer.getBounds().pad(.1),{maxZoom:15});setTimeout(()=>map.invalidateSize(),120);
 }
-function selectStop(i){const s=route.stops[i];selectedStop=i;$("stopCard").hidden=false;$("stopCard").innerHTML='<div class="stophead"><div><small class="empty">Parada seleccionada</small><br><strong>'+esc(s.name)+'</strong><div class="empty">'+esc(s.id)+' · '+(direction==="ida"?"Ida":"Vuelta")+'</div></div><button id="saveStop" class="save">★ Agregar</button></div><div class="tools"><button class="tool" id="myLocation">Mi ubicación</button><span class="tool">Arribos en tiempo real no disponibles en esta vista</span></div>';
+function selectStop(i){const s=route.stops[i];selectedStop=i;$("stopCard").hidden=false;$("schedulePanel").hidden=false;$("scheduleContent").innerHTML='<div class="empty">Todavía no está conectada la consulta de horarios para esta parada ('+esc(s.id)+'). No se mostrarán horarios estimados ni inventados. Para completarlo hay que conectar el servicio oficial de arribos con el identificador de esta parada y el código de línea.</div>';$("stopCard").innerHTML='<div class="stophead"><div><small class="empty">Parada seleccionada</small><br><strong>'+esc(s.name)+'</strong><div class="empty">'+esc(s.id)+' · '+(direction==="ida"?"Ida":"Vuelta")+'</div></div><button id="saveStop" class="save">★ Agregar</button></div><div class="tools"><button class="tool" id="myLocation">Mi ubicación</button><span class="tool">Arribos en tiempo real no disponibles en esta vista</span></div>';
  const key=[activeLine.id,activeRamal,direction,s.id].join("|");const btn=$("saveStop");if(favorites.some(f=>f.key===key)){btn.textContent="★ Guardado";btn.classList.add("saved")}btn.onclick=()=>{if(!favorites.some(f=>f.key===key)){favorites.push({key,lineId:activeLine.id,lineName:activeLine.nombre,ramal:activeRamal,direction,index:i,stopId:s.id,stopName:s.name});saveFavs();btn.textContent="★ Guardado";btn.classList.add("saved")}};
  $("myLocation").onclick=()=>requestOneLocation();
  const found=stopMarkers.find(x=>x.index===i);if(found){map.setView(found.marker.getLatLng(),16);found.marker.openPopup();}
@@ -76,11 +77,7 @@ function search(){
  box.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const m=matches[+b.dataset.i];box.hidden=true;$("search").setAttribute("aria-expanded","false");$("search").value=m.label.replace(/^★ /,"");m.action();});
 }
 function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("aria-expanded","false"); }
-$("search").addEventListener("focus",search);$("search").addEventListener("input",search);
-$("search").addEventListener("keydown",e=>{if(e.key==="Escape")closeDropdown();});
-$("toggleSearch").onclick=()=>{if($("results").hidden){$("search").focus();search();}else closeDropdown();};
-$("clear").onclick=()=>{$("search").value="";search();$("search").focus();};
-document.addEventListener("click",e=>{if(!e.target.closest(".search-shell"))closeDropdown();});
+
 renderFavorites();renderLines();
 })();
 </script></body></html>
