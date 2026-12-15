@@ -72,7 +72,7 @@ async function updateLine(){
  const meta=getLineMeta();$("lineTitle").textContent=lineTitle();$("destination").textContent=direction==="ida"?"Hacia Plaza Moreno":"Hacia casa";
  $("arrivalDirection").textContent=direction==="ida"?"Hacia Plaza Moreno":"Hacia casa";
  const sel=$("ramal");sel.innerHTML="";
- if(line==="65"){(meta?.ramales||["65"]).forEach(x=>sel.add(new Option("Ramal "+x,x)));ramal=sel.options[0]?.value||"65";}
+ if(line==="65"){sel.add(new Option("Ramal 65 · trazado disponible","65"));ramal="65";}
  else if(line==="561"){const d=await loadRouteData("561");d.forEach((x,i)=>sel.add(new Option(x.descripcion.split(";").slice(1,2)[0]+" · "+x.descripcion.split(";").slice(2).join(" "),String(i))));ramal=sel.options[0]?.value||"0";}
  else if(line==="414"){sel.add(new Option("Ida hacia Florencio Varela","ida"));sel.add(new Option("Vuelta hacia La Plata","vuelta"));ramal=direction;}
  else {(meta?.ramales||[]).forEach(x=>sel.add(new Option(x,x)));ramal=sel.options[0]?.value||"";}
