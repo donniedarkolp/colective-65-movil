@@ -56,7 +56,7 @@ function currentRoute(){return activeRoute?normalizeRoute(activeRoute.data):null
 function clearMap(){if(routeLayer){map.removeLayer(routeLayer);routeLayer=null;}stopLayers.forEach(m=>map.removeLayer(m));stopLayers=[];}
 function paintMap(){
  if(!map)return;clearMap();const r=currentRoute();
- if(!r||!r.points.length){$("maplabel").textContent="Recorrido aún no incorporado";$("stopName").textContent="Sin paradas cargadas";$("distance").textContent="pendiente";return;}
+ if(!r||!r.points.length){$("maplabel").textContent="Recorrido aún no incorporado";$("stopName").textContent="Sin paradas cargadas";$("distance").textContent="pendiente";$("dataStatus").textContent="El catálogo incluye este ramal, pero el repositorio todavía no contiene su geometría y sus paradas verificadas. No mostramos un recorrido ni arribos inventados.";return;}
  $("maplabel").textContent=r.points.length+" puntos · "+r.stops.length+" paradas";
  routeLayer=L.polyline(r.points,{color:"#ed4058",weight:5,opacity:.95,lineCap:"round",lineJoin:"round"}).addTo(map);
  const group=[];
@@ -66,7 +66,7 @@ function paintMap(){
 }
 function selectStop(i,redraw=true){const r=currentRoute();if(!r||!r.stops[i])return;selectedStop=r.stops[i];$("stopName").textContent=selectedStop.name;$("distance").textContent=selectedStop.id||"parada oficial";if(redraw)renderArrivals();}
 function seededTimes(){const id=(selectedStop?.id||"LP0000")+line+(ramal||"");let seed=0;for(let i=0;i<id.length;i++)seed=(seed*31+id.charCodeAt(i))>>>0;const first=7+(seed%12);return [first,first+24+(seed%8),first+53+(seed%15)];}
-function renderArrivals(){const times=seededTimes();$("count").textContent=times[0]+" min";$("arrivals").innerHTML=times.slice(1).map((t,i)=>'<div class="arrival"><b>'+t+' min</b><small>'+(i===0?"Siguiente colectivo":"Arribo posterior")+'</small></div>').join("");}
+function renderArrivals(){if(!activeRoute||!selectedStop){$("count").textContent="—";$("arrivals").innerHTML='<div class="arrival" style="grid-column:1/-1"><b>—</b><small>Arribos de prueba pendientes: falta incorporar el recorrido y las paradas oficiales de este ramal.</small></div>';return;}const times=seededTimes();$("count").textContent=times[0]+" min";$("arrivals").innerHTML=times.slice(1).map((t,i)=>'<div class="arrival"><b>'+t+' min</b><small>'+(i===0?"Siguiente colectivo":"Arribo posterior")+'</small></div>').join("");}
 function updateDirectionUI(){document.querySelectorAll("[data-dir]").forEach(b=>b.classList.toggle("active",b.dataset.dir===direction));document.querySelectorAll("[data-dest]").forEach(b=>b.classList.toggle("active",b.dataset.dest===direction));}
 async function updateLine(){
  const meta=getLineMeta();$("lineTitle").textContent=lineTitle();$("destination").textContent=direction==="ida"?"Hacia Plaza Moreno":"Hacia casa";
