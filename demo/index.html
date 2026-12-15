@@ -18,43 +18,90 @@
 <section class="panel">
 <div class="journey">
 <div class="journey-head"><div><span id="lineTitle">Oeste 65</span> <small>· <span id="destination">Hacia Plaza Moreno</span></small></div><div class="bus-logo">🚌</div></div>
-<div class="time" id="count">14 min</div><div class="caption">Próximo colectivo</div>
-<div class="selectors"><div class="field"><label for="line">Línea</label><select id="line"><option value="65">Oeste 65</option><option value="561">561 Semirápido</option><option value="414">414</option><option value="215">215</option><option value="225">225</option><option value="508">508</option></select></div><div class="field"><label for="ramal">Ramal</label><select id="ramal"></select></div></div>
+<div class="time" id="count">—</div><div class="caption">Próximo arribo estimado · simulación basada en la línea y parada reales</div>
+<div class="selectors"><div class="field"><label for="line">Línea</label><select id="line"><option value="65">Oeste · 65</option><option value="561">561</option><option value="414">414</option><option value="215">215</option><option value="225">225</option><option value="508">508</option><option value="universitaria">Universitaria</option></select></div><div class="field"><label for="ramal">Ramal</label><select id="ramal"></select></div></div>
 <div class="direction"><button class="active" data-dir="ida">↗ Ida</button><button data-dir="vuelta">↙ Vuelta</button></div>
 </div>
 <div class="mapwrap"><div class="mapbox"><div id="map"></div></div><div class="map-note">© OpenStreetMap · mapa de prueba</div></div>
-<div class="stopline"><span class="pin">●</span><span>Parada más cercana: <b id="stopName">Av. 7 y 50</b> (<span id="distance">216 m</span>)</span></div>
+<div class="stopline"><span class="pin">●</span><span>Parada seleccionada: <b id="stopName">Cargando paradas…</b> (<span id="distance">dato oficial</span>)</span></div>
 <div class="controls"><button id="myLocation"><span>➤</span>Mi ubicación</button><button id="busLocation"><span>▣</span>Ubicación bondi</button></div>
 </section>
 <section class="panel arrivals"><h3 class="arrivals-title">◷ Próximos arribos <span style="font-weight:500;color:#c2d3e7;font-size:12px">· <span id="arrivalDirection">Hacia Plaza Moreno</span></span></h3><div class="arrivals-grid" id="arrivals"><div class="arrival"><b>43 min</b><small>Siguiente colectivo</small></div><div class="arrival"><b>73 min</b><small>Arribo posterior</small></div></div></section>
-<p class="footnote">Prototipo visual: los minutos, la distancia, las posiciones y la geometría del mapa son simulados. No son horarios ni ubicaciones reales. La conexión con recorridos oficiales y arribos en tiempo real se incorporará usando las fuentes originales del proyecto.</p>
+<p class="footnote" id="dataStatus">Cargando catálogo y recorridos oficiales del proyecto… Los arribos son simulados; no representan información en tiempo real. No se muestra una ubicación de colectivo si la fuente no la proporciona.</p>
 </main>
 <nav class="bottom"><button class="active" data-nav="home"><span>⌂</span>Inicio</button><button data-nav="map"><span>▣</span>Líneas</button><button data-nav="fav"><span>☆</span>Favoritos</button><button data-nav="more"><span>•••</span>Más</button></nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const data={
-"65":{name:"Oeste 65",ramales:["Ramal 65"],stops:["Av. 7 y 50","Av. 7 y 44","Av. 13 y 50","Plaza Moreno"],base:[-34.9214,-57.9544],times:[14,43,73]},
-"561":{name:"561 Semirápido",ramales:["Semirápido"],stops:["Terminal de Ómnibus","Av. 7 y 50","Plaza Moreno"],base:[-34.9187,-57.9541],times:[12,38,68]},
-"414":{name:"414",ramales:["Ida · Florencio Varela","Vuelta · La Plata"],stops:["Av. 1 y 44","Av. 7 y 50","Plaza Moreno"],base:[-34.9089,-57.9561],times:[18,46,76]},
-"215":{name:"215",ramales:["A · El Pato","B · El Pato","C · El Pato","D · El Pato","El Peligro"],stops:["Av. 7 y 50","Plaza Moreno","Terminal"],base:[-34.9214,-57.9544],times:[16,45,75]},
-"225":{name:"225",ramales:["Gómez","Haras del Sur","C. Roca · Haras del Sur"],stops:["Plaza Moreno","Av. 7 y 50","Terminal"],base:[-34.9214,-57.9544],times:[19,48,78]},
-"508":{name:"508",ramales:["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],stops:["Plaza Moreno","Av. 7 y 50","Terminal"],base:[-34.9214,-57.9544],times:[11,41,71]}
-};
-let line="65",direction="ida",ramal="",selected="Av. 7 y 50",minute=14,map=null,markers=[],busMarker=null,userMarker=null;
 const $=id=>document.getElementById(id);
-function fillRamales(){const d=data[line];$("ramal").innerHTML=d.ramales.map(x=>'<option>'+x+'</option>').join("");ramal=d.ramales[0];}
-function update(){const d=data[line];$("lineTitle").textContent=d.name;$("destination").textContent=direction==="ida"?"Hacia Plaza Moreno":"Hacia casa";$("arrivalDirection").textContent=direction==="ida"?"Hacia Plaza Moreno":"Hacia casa";$("count").textContent=minute+" min";$("stopName").textContent=selected;const times=[minute,...d.times.slice(1)];$("arrivals").innerHTML=times.slice(1,3).map((t,i)=>'<div class="arrival"><b>'+t+' min</b><small>'+(i===0?"Siguiente colectivo":"Arribo posterior")+'</small></div>').join("");drawMarkers();}
-function drawMarkers(){if(!map)return;markers.forEach(m=>map.removeLayer(m));markers=[];if(busMarker)map.removeLayer(busMarker);const c=data[line].base;const pts=[[c[0],c[1]],[c[0]+.0024,c[1]+.003],[c[0]-.002,c[1]+.006],[c[0]+.004,c[1]-.003]];pts.forEach((p,i)=>{const stop=data[line].stops[i%data[line].stops.length];const m=L.circleMarker(p,{radius:6,color:"#fff",weight:2,fillColor:"#ef4056",fillOpacity:1}).addTo(map).bindPopup("<b>"+stop+"</b><br>Parada ilustrativa");m.on("click",()=>{selected=stop;update();});markers.push(m);});const path=L.polyline(pts,{color:"#ef4056",weight:5,dashArray:"3 9",lineCap:"round"}).addTo(map);markers.push(path);busMarker=L.marker([c[0]+.001,c[1]-.0015],{icon:L.divIcon({className:"",html:"<div style='font-size:23px'>🚌</div>",iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map).bindPopup("Ubicación de prueba · simulada");map.setView(c,14);}
-$("line").addEventListener("change",e=>{line=e.target.value;fillRamales();selected=data[line].stops[1]||data[line].stops[0];minute=data[line].times[0];update();});
-$("ramal").addEventListener("change",e=>{ramal=e.target.value;update();});
-document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>{direction=b.dataset.dir;document.querySelectorAll("[data-dir]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("[data-dest]").forEach(x=>x.classList.toggle("active",x.dataset.dest===direction));minute=direction==="ida"?data[line].times[0]:data[line].times[0]+3;update();}));
-document.querySelectorAll("[data-dest]").forEach(b=>b.addEventListener("click",()=>{direction=b.dataset.dest;document.querySelectorAll("[data-dest]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("[data-dir]").forEach(x=>x.classList.toggle("active",x.dataset.dir===direction));minute=direction==="ida"?data[line].times[0]:data[line].times[0]+3;update();}));
-$("myLocation").addEventListener("click",()=>{if(!navigator.geolocation){alert("Tu navegador no ofrece geolocalización.");return;}navigator.geolocation.getCurrentPosition(p=>{const pos=[p.coords.latitude,p.coords.longitude];if(userMarker)map.removeLayer(userMarker);userMarker=L.marker(pos).addTo(map).bindPopup("Mi ubicación").openPopup();map.setView(pos,15);},()=>alert("No se pudo obtener tu ubicación. Revisá el permiso del navegador."));});
-$("busLocation").addEventListener("click",()=>{if(busMarker){map.setView(busMarker.getLatLng(),15);busMarker.openPopup();}});
-document.querySelector('[data-nav="map"]').addEventListener("click",()=>{$("map").scrollIntoView({behavior:"smooth",block:"center"});});
-document.querySelector('[data-nav="fav"]').addEventListener("click",()=>alert("La sección de favoritos se incorporará en la siguiente iteración del modelo visual."));
+const paths={lineas:"../docs/lineas.json",65:"../docs/recorridos-65.json",561:"../docs/recorridos-561.json",414:"../docs/recorrido-414.json"};
+let catalog=null,line="65",direction="ida",ramal="",selectedStop=null,map=null,routeLayer=null,stopLayers=[],activeRoute=null;
+let arrivalsTimer=null;
+async function loadJSON(path){const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw new Error("No se pudo cargar "+path+" ("+r.status+")");return r.json();}
+function getLineMeta(){return catalog.lineas.find(x=>x.id==="oeste"&&line==="65")||catalog.lineas.find(x=>x.id===line);}
+function lineTitle(){return line==="65"?"Oeste 65":getLineMeta()?.nombre||line;}
+function availableRoutes(){
+ if(line==="65")return loadRouteData("65").then(d=>[{label:"65 · Ida hacia La Plata",key:"ida",data:d.ida},{label:"65 · Vuelta",key:"vuelta",data:d.vuelta}]);
+ if(line==="561")return loadRouteData("561").then(d=>d.map((r,i)=>({label:(r.descripcion||"Ramal "+(i+1)).split(";").slice(1).join(" · "),key:String(i),data:r})));
+ if(line==="414")return loadRouteData("414").then(d=>[{label:"Ida hacia Florencio Varela · LP1500",key:"ida",data:d.ida},{label:"Vuelta hacia La Plata · LP8557",key:"vuelta",data:d.vuelta}]);
+ return Promise.resolve([]);
+}
+const routeCache={};
+async function loadRouteData(k){if(!routeCache[k])routeCache[k]=loadJSON(paths[k]);return routeCache[k];}
+function normalizeRoute(r){
+ const points=(r.puntos||[]).map(p=>Array.isArray(p)?[Number(p[0]),Number(p[1])]:[Number(p.latitud),Number(p.longitud)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+ const stops=(r.paradas||[]).map(p=>({id:String(p.id??p.identificador??p.codigo??""),name:String(p.name??p.descripcion??p.identificador??p.id??"Parada"),lat:Number(p.lat??p.latitudParada??p.latitud),lng:Number(p.lng??p.longitudParada??p.longitud)})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng));
+ return {points,stops,description:r.descripcion||r.titulo||""};
+}
+function currentRoute(){return activeRoute?normalizeRoute(activeRoute.data):null;}
+function clearMap(){if(routeLayer){map.removeLayer(routeLayer);routeLayer=null;}stopLayers.forEach(m=>map.removeLayer(m));stopLayers=[];}
+function paintMap(){
+ if(!map)return;clearMap();const r=currentRoute();
+ if(!r||!r.points.length){$("maplabel").textContent="Recorrido aún no incorporado";$("stopName").textContent="Sin paradas cargadas";$("distance").textContent="pendiente";return;}
+ $("maplabel").textContent=r.points.length+" puntos · "+r.stops.length+" paradas";
+ routeLayer=L.polyline(r.points,{color:"#ed4058",weight:5,opacity:.95,lineCap:"round",lineJoin:"round"}).addTo(map);
+ const group=[];
+ r.stops.forEach((s,i)=>{const m=L.circleMarker([s.lat,s.lng],{radius:5,color:"#fff",weight:2,fillColor:"#087fd4",fillOpacity:1}).addTo(map).bindPopup("<b>"+s.name+"</b><br>"+s.id);m.on("click",()=>selectStop(i));stopLayers.push(m);group.push([s.lat,s.lng]);});
+ const bounds=routeLayer.getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[12,12],maxZoom:14});
+ if(!selectedStop&&r.stops.length)selectStop(0,false);
+}
+function selectStop(i,redraw=true){const r=currentRoute();if(!r||!r.stops[i])return;selectedStop=r.stops[i];$("stopName").textContent=selectedStop.name;$("distance").textContent=selectedStop.id||"parada oficial";if(redraw)renderArrivals();}
+function seededTimes(){const id=(selectedStop?.id||"LP0000")+line+(ramal||"");let seed=0;for(let i=0;i<id.length;i++)seed=(seed*31+id.charCodeAt(i))>>>0;const first=7+(seed%12);return [first,first+24+(seed%8),first+53+(seed%15)];}
+function renderArrivals(){const times=seededTimes();$("count").textContent=times[0]+" min";$("arrivals").innerHTML=times.slice(1).map((t,i)=>'<div class="arrival"><b>'+t+' min</b><small>'+(i===0?"Siguiente colectivo":"Arribo posterior")+'</small></div>').join("");}
+function updateDirectionUI(){document.querySelectorAll("[data-dir]").forEach(b=>b.classList.toggle("active",b.dataset.dir===direction));document.querySelectorAll("[data-dest]").forEach(b=>b.classList.toggle("active",b.dataset.dest===direction));}
+async function updateLine(){
+ const meta=getLineMeta();$("lineTitle").textContent=lineTitle();$("destination").textContent=direction==="ida"?"Hacia Plaza Moreno":"Hacia casa";
+ $("arrivalDirection").textContent=direction==="ida"?"Hacia Plaza Moreno":"Hacia casa";
+ const sel=$("ramal");sel.innerHTML="";
+ if(line==="65"){(meta?.ramales||["65"]).forEach(x=>sel.add(new Option("Ramal "+x,x)));ramal=sel.options[0]?.value||"65";}
+ else if(line==="561"){const d=await loadRouteData("561");d.forEach((x,i)=>sel.add(new Option(x.descripcion.split(";").slice(1,2)[0]+" · "+x.descripcion.split(";").slice(2).join(" "),String(i))));ramal=sel.options[0]?.value||"0";}
+ else if(line==="414"){sel.add(new Option("Ida hacia Florencio Varela","ida"));sel.add(new Option("Vuelta hacia La Plata","vuelta"));ramal=direction;}
+ else {(meta?.ramales||[]).forEach(x=>sel.add(new Option(x,x)));ramal=sel.options[0]?.value||"";}
+ sel.value=ramal;await loadActiveRoute();renderArrivals();
+}
+async function loadActiveRoute(){
+ activeRoute=null;selectedStop=null;
+ try{
+  const routes=await availableRoutes();
+  if(line==="65")activeRoute=routes.find(r=>r.key===direction)||routes[0];
+  else if(line==="561")activeRoute=routes[Number(ramal)]||routes[0];
+  else if(line==="414")activeRoute=routes.find(r=>r.key===ramal)||routes.find(r=>r.key===direction)||routes[0];
+  if(activeRoute&&line==="414"&&activeRoute.key==="ida")direction="ida";
+  if(activeRoute&&line==="414"&&activeRoute.key==="vuelta")direction="vuelta";
+  updateDirectionUI();$("lineTitle").textContent=lineTitle();$("destination").textContent=direction==="ida"?"Hacia Plaza Moreno":"Hacia casa";
+  paintMap();
+  $("dataStatus").textContent="Recorridos y paradas cargados desde los archivos oficiales incorporados al proyecto (Cuándo Llega / Nueve de Julio). Los minutos de arribo son simulados para probar la interfaz; no son datos en tiempo real.";
+ }catch(e){$("maplabel").textContent="No se pudo leer el recorrido";$("stopName").textContent="Datos no disponibles";$("dataStatus").textContent="Error cargando datos de recorridos: "+e.message;}
+}
+$("line").addEventListener("change",async e=>{line=e.target.value;direction="ida";updateDirectionUI();await updateLine();});
+$("ramal").addEventListener("change",async e=>{ramal=e.target.value;if(line==="414")direction=ramal;await loadActiveRoute();renderArrivals();});
+document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",async()=>{direction=b.dataset.dir;updateDirectionUI();if(line==="414"){$("ramal").value=direction;ramal=direction;}await loadActiveRoute();renderArrivals();}));
+document.querySelectorAll("[data-dest]").forEach(b=>b.addEventListener("click",async()=>{direction=b.dataset.dest;updateDirectionUI();if(line==="414"){$("ramal").value=direction;ramal=direction;}$("destination").textContent=direction==="ida"?"Hacia Plaza Moreno":"Hacia casa";renderArrivals();}));
+$("myLocation").addEventListener("click",()=>{if(!navigator.geolocation){alert("Tu navegador no ofrece geolocalización.");return;}navigator.geolocation.getCurrentPosition(p=>{const pos=[p.coords.latitude,p.coords.longitude];L.marker(pos).addTo(map).bindPopup("Mi ubicación").openPopup();map.setView(pos,15);},()=>alert("No se pudo obtener tu ubicación. Revisá el permiso del navegador."));});
+$("busLocation").addEventListener("click",()=>alert("La fuente de recorridos consultada aporta trazados y paradas, pero no una posición GPS en vivo de las unidades. No mostramos una ubicación inventada."));
+document.querySelector('[data-nav="map"]').addEventListener("click",()=>$("map").scrollIntoView({behavior:"smooth",block:"center"}));
+document.querySelector('[data-nav="fav"]').addEventListener("click",()=>alert("La sección de favoritos se conectará a las paradas oficiales en la siguiente iteración."));
 document.querySelector('[data-nav="more"]').addEventListener("click",()=>alert("Más opciones estarán disponibles próximamente."));
 document.querySelector('[data-nav="home"]').addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
-fillRamales();if(window.L){map=L.map("map",{zoomControl:true,scrollWheelZoom:false,attributionControl:true}).setView(data[line].base,14);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}update();
+(async()=>{try{catalog=await loadJSON(paths.lineas);if(window.L){map=L.map("map",{zoomControl:true,scrollWheelZoom:false}).setView([-34.9214,-57.9544],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}await updateLine();}catch(e){$("dataStatus").textContent="No se pudo cargar el catálogo de líneas: "+e.message;}})();
 </script>
 </body></html>
