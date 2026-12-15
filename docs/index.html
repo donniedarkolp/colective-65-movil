@@ -96,7 +96,7 @@ async function loadOfficialRoute(){
   const def=defs[ramal];if(!def)throw Error("Ramal sin configuración oficial: "+ramal);
   const records=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith(id));
   const directionOf=x=>{const s=String(x.puntos?.[0]?.abreviaturaBanderaSMP||"").toUpperCase();return /I$/.test(s)?"ida":/V$/.test(s)?"vuelta":null;};
-  const matching=(pattern,dir)=>records.filter(x=>pattern.test(String(x.abreviaturaBanderaSMP||""))&&directionOf(x)===dir&&String(x.puntos?.[0]?.abreviaturaBanderaSMP||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/[IV]$/,"")===def.key).sort((a,b)=>(b.paradas?.length||0)-(a.paradas?.length||0));
+  const matching=(pattern,dir)=>records.filter(x=>pattern.test(String(x.abreviaturaBanderaSMP||""))&&directionOf(x)===dir).sort((a,b)=>(b.paradas?.length||0)-(a.paradas?.length||0));
   const a=matching(def.ida,"ida")[0],v=matching(def.vuelta,"vuelta")[0];if(!a||!v)throw Error("No se verificaron ambos sentidos para "+ramal);
   return direction==="ida"?normalizeOfficial(a,"Línea "+id+" · "+ramal+" · Ida"):normalizeOfficial(v,"Línea "+id+" · "+ramal+" · Vuelta");
  }
