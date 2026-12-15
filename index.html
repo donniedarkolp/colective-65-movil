@@ -17,9 +17,7 @@ h2{font-size:18px;margin:0 0 12px;color:#dce7f7}.choices{display:grid;grid-templ
 @media(max-width:380px){body{padding-left:12px;padding-right:12px}.choice{font-size:11px;padding:10px 5px}.map{height:45vh;min-height:290px}}
 </style></head><body><main>
 <header class="brand"><div class="logo">🚌</div><div><h1>Viaje en Bondi</h1><p>La Plata · Líneas, recorridos y paradas</p></div></header>
-<div class="selectors"><div class="selector-field"><label for="lineSelect">Línea</label><select id="lineSelect" class="searchbar"><option value="">Elegí una línea…</option><option value="oeste">Oeste</option><option value="215">215</option><option value="225">225</option><option value="414">414</option><option value="508">508</option><option value="561">561</option><option value="universitaria">Universitaria</option></select></div><div class="selector-field"><label for="ramalSelect">Ramal</label><select id="ramalSelect" class="searchbar" disabled><option value="">Elegí primero una línea</option></select></div></div>
-<button id="forceMapButton" type="button" style="display:block;width:100%;margin:12px 0;padding:14px;border:0;border-radius:13px;background:#2864b7;color:white;font-size:16px;font-weight:700">🗺️ Ver mapa del recorrido Oeste 65</button>
-<section><h2>¿Hacia dónde vas?</h2><div id="quickFavs" class="choices"></div></section>
+<div class="selectors"><div class="selector-field"><label for="lineSelect">Línea</label><select id="lineSelect" class="searchbar"><option value="">Elegí una línea…</option><option value="oeste">Oeste</option><option value="215">215</option><option value="225">225</option><option value="414">414</option><option value="508">508</option><option value="561">561</option><option value="universitaria">Universitaria</option></select></div><div class="selector-field"><label for="ramalSelect">Ramal</label><select id="ramalSelect" class="searchbar" disabled><option value="">Elegí primero una línea</option></select></div></div><section><h2>¿Hacia dónde vas?</h2><div id="quickFavs" class="choices"></div></section>
 <section class="panel"><h3>★ Tus paradas favoritas</h3><div id="favorites" class="favlist"><div class="empty">Todavía no guardaste paradas. Buscá una línea, elegí una parada y tocá la estrella.</div></div></section>
 
 <section id="routePanel" class="panel" hidden><h3 id="routeTitle">Recorrido</h3><div id="ramales" class="ramales"></div><div id="directions" class="directions"></div><div class="mapwrap"><div id="map" class="map"></div></div><p id="mapInfo" class="mapnote"></p><div id="stopCard" class="stopcard" hidden></div><section id="schedulePanel" class="stopcard" hidden><h3>Horarios y próximos arribos</h3><div id="scheduleContent" class="empty">Seleccioná una parada en el mapa para consultar los horarios.</div></section></section>
@@ -114,42 +112,6 @@ function search(){
 function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("aria-expanded","false"); }
 
 renderFavorites();renderLines();
-})();
-</script>
-
-<script>
-/* Botón de diagnóstico y carga explícita del mapa Oeste 65. */
-(function(){
- const $=id=>document.getElementById(id),line=$("lineSelect"),ramal=$("ramalSelect"),panel=$("routePanel"),mapNode=$("map"),info=$("mapInfo");
- if(!line||!ramal||!panel||!mapNode||!info)return;
- const btn=$("forceMapButton");if(!btn)return;
- let map=null,layer=null,routeData=null,loading=false;
- function loadLeaflet(){return new Promise((resolve,reject)=>{if(window.L)return resolve();const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";script.onload=()=>window.L?resolve():reject(Error("Leaflet no se inicializó"));script.onerror=()=>reject(Error("No se pudo descargar la biblioteca del mapa"));document.head.appendChild(script);});}
- async function draw(){
-  if(loading)return;loading=true;btn.disabled=true;btn.textContent="Cargando mapa…";
-  panel.hidden=false;panel.style.display="block";mapNode.style.display="block";mapNode.style.height="48vh";mapNode.style.minHeight="310px";info.textContent="Cargando el trazado oficial de Oeste 65…";
-  try{
-   await loadLeaflet();
-   if(!routeData){const response=await fetch("./recorridos-65.json?nocache="+Date.now(),{cache:"no-store"});if(!response.ok)throw Error("Error HTTP "+response.status+" al descargar recorridos-65.json");routeData=await response.json();}
-   const dir=document.querySelector('#directions [data-dir].active')?.dataset.dir||"ida",route=routeData[dir];
-   if(!route||!Array.isArray(route.puntos)||!Array.isArray(route.paradas))throw Error("El archivo no contiene puntos y paradas para "+dir);
-   if(!map){map=L.map(mapNode,{zoomControl:true});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}
-   if(layer)layer.remove();layer=L.featureGroup().addTo(map);
-   const pts=route.puntos.map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
-   if(pts.length<2)throw Error("El recorrido no tiene coordenadas suficientes");
-   L.polyline(pts,{color:"#f2b632",weight:5,opacity:1}).addTo(layer);
-   route.paradas.forEach((p,i)=>{const lat=Number(p.latitudParada),lng=Number(p.longitudParada);if(Number.isFinite(lat)&&Number.isFinite(lng))L.circleMarker([lat,lng],{radius:6,color:"#fff",weight:2,fillColor:"#2864b7",fillOpacity:1}).bindPopup((i+1)+". "+(p.descripcion||p.identificador||"Parada")).addTo(layer);});
-   map.fitBounds(layer.getBounds().pad(.1),{maxZoom:15});setTimeout(()=>map.invalidateSize(true),250);
-   info.textContent="Oeste 65 · "+(dir==="ida"?"Ida":"Vuelta")+" · "+route.paradas.length+" paradas · "+pts.length+" puntos.";
-   btn.textContent="↻ Actualizar mapa";
-  }catch(e){info.textContent="No se pudo mostrar el mapa: "+e.message;btn.textContent="Reintentar mapa";console.error(e);}
-  finally{loading=false;btn.disabled=false;}
- }
- btn.addEventListener("click",draw);
- ramal.addEventListener("change",()=>{if(line.value==="oeste"&&ramal.value==="65")draw();});
- line.addEventListener("change",()=>{if(line.value!=="oeste")panel.hidden=true;});
- $("directions")?.addEventListener("click",()=>{if(map)setTimeout(draw,100);});
- window.addEventListener("pageshow",()=>{if(line.value==="oeste"&&ramal.value==="65")setTimeout(draw,500);});
 })();
 </script>
 <script>
