@@ -54,12 +54,46 @@ h2{font-size:19px;font-weight:750;color:#dce7f7;letter-spacing:-.015em}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#17263d;color:#fff}
 .leaflet-popup-content button{background:#2864b7;color:#fff;border:0;border-radius:8px;padding:7px 10px;margin-top:7px}
 @media(max-width:380px){main{padding-top:18px}.panel{padding:16px 14px}.choice{font-size:11px}}
+
+/* Rediseño de inicio inspirado en la interfaz estable de Vercel */
+.legacy-home{margin:2px 0 20px}
+.legacy-home h2{font-size:20px;margin:0 0 13px}
+.legacy-directions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.legacy-choice{min-width:0;min-height:74px;border:0;border-radius:16px;padding:11px 9px;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;line-height:1.15;font-weight:800;box-shadow:0 4px 12px #0002}
+.legacy-choice>span:first-child{font-size:22px}.legacy-choice small{display:block;font-size:11px;font-weight:500;margin-top:5px;color:#e0e9f7}
+.legacy-choice.ida{background:#2864b7}.legacy-choice.vuelta{background:#187a62}
+.legacy-choice.active{outline:3px solid #fff;outline-offset:2px}
+.legacy-status{min-height:18px;margin:17px 2px 12px;color:#aab7ca;font-size:13px}
+.legacy-next{background:#151d32;border:1px solid #293751;border-radius:22px;padding:17px 15px;margin:0 0 19px;box-shadow:0 8px 24px #0002}
+.legacy-next-head{font-size:19px;font-weight:800;margin-bottom:12px;display:flex;justify-content:space-between}
+.legacy-next-head span{color:#e5bd4b;font-size:12px}
+.legacy-next-placeholder{background:#111b2b;border-radius:14px;padding:15px;color:#aab7ca;font-size:13px;line-height:1.5}
+.explore-panel{background:#111b2b;border:1px solid #293751;border-radius:20px;padding:15px;margin:0 0 17px}
+.explore-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.explore-heading h2{font-size:16px;margin:0 0 4px}.explore-heading p{font-size:12px;color:#aab7ca;margin:0}
+.explore-panel .selectors{margin-bottom:5px}
+.explore-panel .panel{margin-top:14px}
+@media(max-width:380px){.legacy-choice{font-size:10px;padding:9px 5px}.legacy-choice>span:first-child{font-size:19px}}
 </style></head><body><main>
 <header class="brand"><div class="logo">🚌</div><div><h1>Viaje en Bondi</h1><p>La Plata · Líneas, recorridos y paradas</p></div></header>
-<div class="selectors"><div class="selector-field"><label for="lineSelect">Línea</label><select id="lineSelect" class="searchbar"><option value="">Elegí una línea…</option><option value="oeste">Oeste</option><option value="215">215</option><option value="225">225</option><option value="414">414</option><option value="508">508</option><option value="561">561</option><option value="universitaria">Universitaria</option></select></div><div class="selector-field"><label for="ramalSelect">Ramal</label><select id="ramalSelect" class="searchbar" disabled><option value="">Elegí primero una línea</option></select></div></div><section><h2>¿Hacia dónde vas?</h2><div id="quickFavs" class="choices"></div></section>
+<section class="legacy-home">
+<h2>¿Hacia dónde vas?</h2>
+<div class="legacy-directions">
+<button id="homeIda" class="legacy-choice ida"><span>🏛️</span><span>IR A PLAZA MORENO<small>Próximo colectivo · Ida</small></span></button>
+<button id="homeVuelta" class="legacy-choice vuelta"><span>⌂</span><span>VOLVER A CASA<small>Próximo colectivo · Vuelta</small></span></button>
+</div>
+<div class="legacy-status" id="homeStatus">Elegí una línea y un ramal para consultar el recorrido.</div>
+<div class="legacy-next" id="homeNext">
+<div class="legacy-next-head">Próximos arribos <span>●</span></div>
+<div class="legacy-next-placeholder">Los horarios y arribos se mostrarán cuando estén disponibles para la línea y parada seleccionadas. No se muestran datos simulados.</div>
+</div>
+</section>
+<section class="explore-panel">
+<div class="explore-heading"><div><h2>Explorar líneas y recorridos</h2><p>Elegí tu línea, ramal y sentido</p></div><span>⌄</span></div>
+<div class="selectors"><div class="selector-field"><label for="lineSelect">Línea</label><select id="lineSelect" class="searchbar"><option value="">Elegí una línea…</option><option value="oeste">Oeste</option><option value="215">215</option><option value="225">225</option><option value="414">414</option><option value="508">508</option><option value="561">561</option><option value="universitaria">Universitaria</option></select></div><div class="selector-field"><label for="ramalSelect">Ramal</label><select id="ramalSelect" class="searchbar" disabled><option value="">Elegí primero una línea</option></select></div></div><div id="quickFavs" class="choices"></div></section>
 <section class="panel"><h3>★ Tus paradas favoritas</h3><div id="favorites" class="favlist"><div class="empty">Todavía no guardaste paradas. Buscá una línea, elegí una parada y tocá la estrella.</div></div></section>
 
-<section id="routePanel" class="panel" hidden><h3 id="routeTitle">Recorrido</h3><div id="ramales" class="ramales"></div><div id="directions" class="directions"></div><div class="mapwrap"><div id="map" class="map"></div></div><p id="mapInfo" class="mapnote"></p><div id="stopCard" class="stopcard" hidden></div><section id="schedulePanel" class="stopcard" hidden><h3>Horarios y próximos arribos</h3><div id="scheduleContent" class="empty">Seleccioná una parada en el mapa para consultar los horarios.</div></section></section>
+</section><section id="routePanel" class="panel" hidden><h3 id="routeTitle">Recorrido</h3><div id="ramales" class="ramales"></div><div id="directions" class="directions"></div><div class="mapwrap"><div id="map" class="map"></div></div><p id="mapInfo" class="mapnote"></p><div id="stopCard" class="stopcard" hidden></div><section id="schedulePanel" class="stopcard" hidden><h3>Horarios y próximos arribos</h3><div id="scheduleContent" class="empty">Seleccioná una parada en el mapa para consultar los horarios.</div></section></section>
 <div class="notice">Vista previa de diseño en GitHub. Los mapas y paradas se muestran con los datos locales disponibles. Los arribos en tiempo real y la posición del colectivo requieren el servicio de Vercel; esta vista no simula esos datos. La ubicación del dispositivo solo se consulta si tocás «Mi ubicación» y se solicita una única vez.</div>
 </main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 (async()=>{
