@@ -57,6 +57,67 @@ $("lineSelect").addEventListener("change",e=>{if(e.target.value)selectLine(e.tar
 $("ramalSelect").addEventListener("change",e=>{if(!e.target.value||!activeLine)return;activeRamal=e.target.value;direction=(activeLine.id==="414"&&activeRamal.toLowerCase().includes("vuelta"))?"vuelta":"ida";setupDirections();$("routePanel").hidden=false;loadRoute();$("routePanel").scrollIntoView({behavior:"smooth",block:"start"});});
 function selectLine(id){activeLine=lineMeta.find(x=>x.id===id);activeRamal="";direction="ida";route=null;if(routeLayer){routeLayer.remove();routeLayer=null;}$("ramalSelect").disabled=false;$("ramalSelect").innerHTML='<option value="">Elegí un ramal…</option>'+(activeLine.ramales||[]).map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join("");$("ramalSelect").value="";$("routeTitle").textContent="Línea "+activeLine.nombre+" · seleccioná un ramal";$("ramales").hidden=true;$("mapInfo").textContent="Línea "+activeLine.nombre+" seleccionada. Ahora elegí el ramal para actualizar el mapa.";if(map)setTimeout(()=>map.invalidateSize(),100);}
 function setupDirections(){$("directions").innerHTML='<button class="chip active" data-dir="ida">Ida</button><button class="chip" data-dir="vuelta">Vuelta</button>';$("directions").querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{direction=b.dataset.dir;$("directions").querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));loadRoute()});}
+
+// Recuperación oficial de Cuándo Llega, con caché local para tolerar caídas del proveedor.
+const officialApi="https://viaje-en-bondi-dev-zarekuriel-5104.vercel.app/api/recorridos";
+async function getOfficialRecords(code){
+ const key="viaje-en-bondi-recorridos-"+code;let cached=null;
+ try{cached=JSON.parse(localStorage.getItem(key)||"null");}catch(e){}
+ try{
+  const response=await fetch(officialApi+"?codigoLinea="+encodeURIComponent(code),{cache:"no-store"});
+  const payload=await response.json();
+  if(!response.ok||!Array.isArray(payload.recorridos))throw Error(payload.error||payload.diagnostico||"Cuándo Llega no devolvió recorridos");
+  try{localStorage.setItem(key,JSON.stringify({at:Date.now(),recorridos:payload.recorridos}));}catch(e){}
+  return {recorridos:payload.recorridos,source:"Cuándo Llega · consulta en vivo"};
+ }catch(error){
+  if(cached&&Array.isArray(cached.recorridos))return {recorridos:cached.recorridos,source:"Copia local",cache:true};
+  throw Error("No se pudo consultar Cuándo Llega: "+error.message);
+ }
+}
+function normalizeOfficial(record,title){
+ return {title,points:(record.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),stops:(record.paradas||[]).map(p=>({id:String(p.identificador||"").replace(/\\s+/g,""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>/^LP\\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))};
+}
+async function loadOfficialRoute(){
+ const id=activeLine.id,ramal=activeRamal;
+ if(id==="215"||id==="225"){
+  const payload=await getOfficialRecords("141");
+  const defs=id==="215"?{
+   "A · El Pato":{key:"215A",ida:/^215A_EL PATO/i,vuelta:/^215A_LA PLATA/i},
+   "A · Aluar":{key:"215ALU",ida:/^215_ALUAR$/i,vuelta:/^215_ALUAR-LA PLATA$/i},
+   "B · El Pato":{key:"215B",ida:/^215B_EL PATO/i,vuelta:/^215B_LP-P MOR-1 Y 57/i},
+   "C · El Pato":{key:"215C",ida:/^215C_EL PATO/i,vuelta:/^215C_LA PLATA$/i},
+   "D · El Pato":{key:"215D",ida:/^215D_EL PATO/i,vuelta:/^215D_LA PLATA$/i},
+   "El Peligro":{key:"215PEL",ida:/^215_EL PELIGRO$/i,vuelta:/^215_EL PELIGRO-LA PLATA$/i}
+  }:{
+   "Gómez":{key:"GOMEZ",ida:/^225_GOMEZ$/i,vuelta:/^225_LP-P ITALIA-1 Y 57$/i},
+   "Haras del Sur":{key:"HARSUR",ida:/^225_HARAS DEL SUR$/i,vuelta:/^225_LP-P ITALIA-1 Y 57$/i},
+   "C. Roca · Haras del Sur":{key:"CRHAR",ida:/^225_C ROCA-HARAS DEL SUR$/i,vuelta:/^225_LP-P ITALIA-40 Y 115$/i}
+  };
+  const def=defs[ramal];if(!def)throw Error("Ramal sin configuración oficial: "+ramal);
+  const records=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith(id));
+  const directionOf=x=>{const s=String(x.puntos?.[0]?.abreviaturaBanderaSMP||"").toUpperCase();return /I$/.test(s)?"ida":/V$/.test(s)?"vuelta":null;};
+  const matching=(pattern,dir)=>records.filter(x=>pattern.test(String(x.abreviaturaBanderaSMP||""))&&directionOf(x)===dir&&String(x.puntos?.[0]?.abreviaturaBanderaSMP||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/[IV]$/,"")===def.key).sort((a,b)=>(b.paradas?.length||0)-(a.paradas?.length||0));
+  const a=matching(def.ida,"ida")[0],v=matching(def.vuelta,"vuelta")[0];if(!a||!v)throw Error("No se verificaron ambos sentidos para "+ramal);
+  return direction==="ida"?normalizeOfficial(a,"Línea "+id+" · "+ramal+" · Ida"):normalizeOfficial(v,"Línea "+id+" · "+ramal+" · Vuelta");
+ }
+ if(id==="508"){
+  const payload=await getOfficialRecords("147"),olmos=ramal.toUpperCase().includes("OLMOS");
+  const records=payload.recorridos.filter(x=>olmos?/508_(LA PLATA|OLMOS)/i.test(String(x.abreviaturaBanderaSMP||"")):/508_RUTA 2 KM 60/i.test(String(x.abreviaturaBanderaSMP||"")));
+  const dir=x=>{const s=String(x.puntos?.[0]?.abreviaturaBanderaSMP||"").toUpperCase();return s.endsWith("I")?"ida":s.endsWith("V")?"vuelta":null;};
+  const a=records.find(x=>dir(x)==="ida"),v=records.find(x=>dir(x)==="vuelta");if(!a||!v)throw Error("No se verificaron ambos sentidos de la 508 · "+ramal);
+  return normalizeOfficial(direction==="ida"?a:v,"508 · "+(direction==="ida"?(olmos?"Hacia Olmos":"Hacia Ruta 2 Km 60"):"Regreso a La Plata"));
+ }
+ if(id==="universitaria"){
+  const payload=await getOfficialRecords("144"),records=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith("UNI_"));
+  const a=records.find(x=>/HUMANIDADES/i.test(String(x.abreviaturaBanderaSMP||""))&&/IDA/i.test(String(x.puntos?.[0]?.abreviaturaBanderaSMP||"")));
+  const pattern=ramal.toLowerCase().includes("diag. 79")?/DIAG 79/i:/POR 60/i;
+  const v=records.find(x=>pattern.test(String(x.abreviaturaBanderaSMP||""))||pattern.test(String(x.descripcion||"")));
+  if(!a||!v)throw Error("No se verificó el recorrido Universitario seleccionado");
+  return normalizeOfficial(direction==="ida"?a:v,"Universitaria · "+(direction==="ida"?"Hacia Humanidades":ramal));
+ }
+ throw Error("Esta línea no tiene consulta dinámica configurada.");
+}
+
 function getStaticRoute(){
  if(activeLine.id==="oeste"&&activeRamal==="65"){const x=r65[direction];return {title:"Oeste 65 · Ramal 65",points:x.puntos.map(p=>[+p.latitud,+p.longitud]),stops:x.paradas.map(p=>({id:p.identificador,name:p.descripcion||p.identificador,lat:+p.latitudParada,lng:+p.longitudParada}))};}
  if(activeLine.id==="414"){const sentido=activeRamal.toLowerCase().includes("vuelta")?"vuelta":activeRamal.toLowerCase().includes("ida")? "ida":direction;const x=r414[sentido];return {title:"414 · "+x.titulo,points:x.puntos.map(p=>[+p[0],+p[1]]),stops:x.paradas.map(p=>({id:p.id,name:p.name||p.id,lat:+p.lat,lng:+p.lng}))};}
@@ -73,7 +134,7 @@ async function loadRoute(){
   if(activeLine.id==="oeste"&&activeRamal==="65"&&!r65)r65=await loadData("recorridos-65.json");
   if(activeLine.id==="414"&&!r414)r414=await loadData("recorrido-414.json");
   if(activeLine.id==="561"&&!r561)r561=await loadData("recorridos-561.json");
-  route=getStaticRoute();selectedStop=null;$("stopCard").hidden=true;$("schedulePanel").hidden=true;
+  route=(["215","225","508","universitaria"].includes(activeLine.id))?await loadOfficialRoute():getStaticRoute();selectedStop=null;$("stopCard").hidden=true;$("schedulePanel").hidden=true;
   if(!route){info.textContent="El ramal "+activeRamal+" está en el catálogo, pero todavía no tiene su trazado y paradas incorporados. No se muestra un mapa aproximado.";if(routeLayer){routeLayer.remove();routeLayer=null;}return;}
   if(!Array.isArray(route.points)||!Array.isArray(route.stops)||!route.points.length)throw new Error("Los datos del recorrido están incompletos.");
   $("routeTitle").textContent=route.title+" · "+(direction==="ida"?"Ida":"Vuelta");
