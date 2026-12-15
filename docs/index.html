@@ -51,7 +51,7 @@ function renderFavorites(){
 }
 function renderLines(){ $("lineSelect").innerHTML='<option value="">Elegí una línea…</option>'+lineMeta.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nombre)+'</option>').join("");}
 $("lineSelect").addEventListener("change",e=>{if(e.target.value)selectLine(e.target.value);else{$("ramalSelect").innerHTML='<option value="">Elegí primero una línea</option>';$("ramalSelect").disabled=true;activeLine=null;activeRamal="";route=null;if(routeLayer){routeLayer.remove();routeLayer=null;}$("routeTitle").textContent="Mapa de recorridos";$("mapInfo").textContent="Elegí una línea y un ramal para actualizar el mapa.";if(map)setTimeout(()=>map.invalidateSize(),100);}});
-$("ramalSelect").addEventListener("change",e=>{if(!e.target.value)return;activeRamal=e.target.value;direction=(activeLine.id==="414"&&/Vuelta/i.test(activeRamal))?"vuelta":"ida";setupDirections();$("routePanel").hidden=false;loadRoute();$("routePanel").scrollIntoView({behavior:"smooth",block:"start"});});
+$("ramalSelect").addEventListener("change",e=>{if(!e.target.value||!activeLine)return;activeRamal=e.target.value;direction=(activeLine.id==="414"&&/Vuelta/i.test(activeRamal))?"vuelta":"ida";setupDirections();$("routePanel").hidden=false;loadRoute();$("routePanel").scrollIntoView({behavior:"smooth",block:"start"});});
 function selectLine(id){activeLine=lineMeta.find(x=>x.id===id);activeRamal="";direction="ida";route=null;if(routeLayer){routeLayer.remove();routeLayer=null;}$("ramalSelect").disabled=false;$("ramalSelect").innerHTML='<option value="">Elegí un ramal…</option>'+(activeLine.ramales||[]).map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join("");$("ramalSelect").value="";$("routeTitle").textContent="Línea "+activeLine.nombre+" · seleccioná un ramal";$("ramales").hidden=true;$("mapInfo").textContent="Línea "+activeLine.nombre+" seleccionada. Ahora elegí el ramal para actualizar el mapa.";if(map)setTimeout(()=>map.invalidateSize(),100);}
 function setupDirections(){$("directions").innerHTML='<button class="chip active" data-dir="ida">Ida</button><button class="chip" data-dir="vuelta">Vuelta</button>';$("directions").querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{direction=b.dataset.dir;$("directions").querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));loadRoute()});}
 function getStaticRoute(){
@@ -114,33 +114,10 @@ function search(){
 function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("aria-expanded","false"); }
 
 renderFavorites();renderLines();initMap();
+// Recuperar selecciones restauradas por el navegador y activar el recorrido correspondiente.
+const restoredLine=$("lineSelect").value;
+if(restoredLine){selectLine(restoredLine);}
 if(favorites.length){openFavorite(favorites[0].key).catch(err=>console.error("Inicio automático de destino cancelado",err));}
 })();
 </script>
-<script>
-/* Respaldo independiente para poblar ramales aunque falle el inicializador principal. */
-(function(){
- const ramales={
-  oeste:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],
-  "215":["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"],
-  "225":["Gómez","Haras del Sur","C. Roca · Haras del Sur"],
-  "414":["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"],
-  "508":["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],
-  "561":["Punto a Punto"],
-  universitaria:["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"]
- };
- function bind(){
-  const line=document.getElementById("lineSelect"),ramal=document.getElementById("ramalSelect");
-  if(!line||!ramal)return;
-  function fill(){
-   const list=ramales[line.value]||[];
-   ramal.innerHTML='<option value="">Elegí un ramal…</option>'+list.map(x=>'<option value="'+x.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+x+'</option>').join("");
-   ramal.disabled=!list.length;
-   if(!list.length)ramal.innerHTML='<option value="">No hay ramales disponibles</option>';
-  }
-  line.addEventListener("change",fill);
-  if(line.value)fill();
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
-})();
-</script></body></html>
+</body></html>
