@@ -115,8 +115,8 @@ function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("ari
 
 renderFavorites();renderLines();initMap();
 // Recuperar selecciones restauradas por el navegador y activar el recorrido correspondiente.
-const restoredLine=$("lineSelect").value;
-if(restoredLine){selectLine(restoredLine);}
+const restoredLine=$("lineSelect").value,restoredRamal=$("ramalSelect").value;
+if(restoredLine){selectLine(restoredLine);if(restoredRamal){$("ramalSelect").value=restoredRamal;if($("ramalSelect").value){$("ramalSelect").dispatchEvent(new Event("change"));}}}
 if(favorites.length){openFavorite(favorites[0].key).catch(err=>console.error("Inicio automático de destino cancelado",err));}
 })();
 </script>
