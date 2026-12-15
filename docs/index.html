@@ -63,7 +63,7 @@ function getStaticRoute(){
  if(activeLine.id==="561"){const wanted=direction==="ida"?"parque industrial":"la plata";const x=r561.find(v=>(v.descripcion||v.abreviaturaBanderaSMP||"").toLowerCase().includes(wanted));if(!x)return null;return {title:"561 · Punto a Punto",points:x.puntos.map(p=>[+p[0],+p[1]]),stops:x.paradas.map(p=>({id:p.id,name:p.name||p.id,lat:+p.lat,lng:+p.lng}))};}
  return null;
 }
-function initMap(){if(map)return;if(!window.L){$("mapInfo").textContent="No se pudo cargar Leaflet. Recargá para reintentar.";return;}const el=$("map");if(el._leaflet_id)delete el._leaflet_id;map=L.map(el,{scrollWheelZoom:false,zoomControl:true}).setView([-34.9214,-57.9544],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap",crossOrigin:true}).addTo(map);map.whenReady(()=>setTimeout(()=>map.invalidateSize(true),300));}
+function initMap(){if(map)return;if(!window.L){$("mapInfo").textContent="No se pudo cargar Leaflet. Revisá la conexión y recargá.";return;}const el=$("map");if(el._leaflet_id)delete el._leaflet_id;map=L.map(el,{zoomControl:true,scrollWheelZoom:false}).setView([-34.9214,-57.9544],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);map.whenReady(()=>{setTimeout(()=>map.invalidateSize(true),120);setTimeout(()=>map.invalidateSize(true),650);});window.addEventListener("resize",()=>map&&map.invalidateSize(true));}
 async function loadRoute(){
  const info=$("mapInfo");
  try{
@@ -116,10 +116,11 @@ function search(){
 }
 function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("aria-expanded","false"); }
 
-renderFavorites();renderLines();initMap();setTimeout(()=>{if(!map&&window.L)initMap();if(!map)$("mapInfo").textContent="El mapa no pudo iniciar. Revisá la conexión e intentá recargar.";},1200);
-// Recuperar selecciones restauradas por el navegador y activar el recorrido correspondiente.
-const restoredLine="";const restoredRamal="";
-if(favorites.length){openFavorite(favorites[0].key).catch(err=>console.error("Inicio automático de destino cancelado",err));}
+renderFavorites();renderLines();
+// Primero se muestra el mapa base, sin recorridos ni paradas. Los filtros solo agregan capas al mapa.
+initMap();
+setTimeout(()=>{if(!map&&window.L)initMap();if(!map)$("mapInfo").textContent="No se pudo iniciar el mapa base. Comprobá la conexión.";},1000);
+// No abrir favoritos automáticamente: la primera vista debe ser el mapa limpio.
 })();
 </script>
 </body></html>
