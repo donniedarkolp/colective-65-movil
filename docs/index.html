@@ -38,7 +38,7 @@ const catalog={lineas:[
 let r65=null,r414=null,r561=null;
 const dataCache={};
 async function loadData(file){if(!dataCache[file])dataCache[file]=fetch("./"+file).then(r=>{if(!r.ok)throw Error(file+" no disponible");return r.json()}).catch(err=>{delete dataCache[file];throw err});return dataCache[file];}
-const favoritesKey="viaje-en-bondi-favorites-v2";let favorites=JSON.parse(localStorage.getItem(favoritesKey)||"[]"),activeLine=null,activeRamal="",direction="ida",route=null,map=null,routeLayer=null,stopMarkers=[],selectedStop=null,userMarker=null,locationRequested=false;
+const favoritesKey="viaje-en-bondi-favorites-v2";let favorites=[];try{const saved=JSON.parse(localStorage.getItem(favoritesKey)||"[]");favorites=Array.isArray(saved)?saved.filter(f=>f&&f.key&&f.lineId&&f.ramal&&f.stopId):[];}catch(e){console.warn("Favoritos dañados; se inicia sin bloquear el menú",e);favorites=[];}let activeLine=null,activeRamal="",direction="ida",route=null,map=null,routeLayer=null,stopMarkers=[],selectedStop=null,userMarker=null,locationRequested=false;
 const lineMeta=catalog.lineas||[];
 function saveFavs(){localStorage.setItem(favoritesKey,JSON.stringify(favorites));renderFavorites()}
 function renderFavorites(){
@@ -97,7 +97,7 @@ function selectStop(i){const s=route.stops[i];selectedStop=i;$("stopCard").hidde
  loadStopArrivals(s);
 }
 function requestOneLocation(){if(locationRequested||!navigator.geolocation){$("mapInfo").textContent="No se pudo solicitar la ubicación en este dispositivo.";return;}locationRequested=true;$("mapInfo").textContent="Consultando tu ubicación una sola vez…";navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(userMarker)map.removeLayer(userMarker);userMarker=L.circleMarker(ll,{radius:9,color:"#fff",weight:3,fillColor:"#1597f6",fillOpacity:1}).addTo(map).bindPopup("Tu ubicación actual");map.fitBounds(L.latLngBounds([ll,...(route?.points||[]).slice(0,1)]).pad(.25),{maxZoom:15});$("mapInfo").textContent="Ubicación obtenida una sola vez. No se realiza seguimiento.";},e=>{$("mapInfo").textContent="No se pudo obtener la ubicación: "+e.message;},{enableHighAccuracy:true,maximumAge:0,timeout:12000});}
-async function openFavorite(key){const f=favorites.find(x=>x.key===key);if(!f)return;selectLine(f.lineId);activeRamal=f.ramal;direction=f.direction;$("ramalSelect").value=f.ramal;setupDirections();$("routePanel").hidden=false;await loadRoute();if(route){const i=route.stops.findIndex(s=>String(s.id)===String(f.stopId));if(i>=0)selectStop(i);else{$("mapInfo").textContent="Destino habitual guardado, pero la parada ya no aparece en el recorrido disponible.";}}$("routePanel").scrollIntoView({behavior:"smooth",block:"start"});}
+async function openFavorite(key){const f=favorites.find(x=>x.key===key);if(!f)return;try{if(!lineMeta.some(x=>x.id===f.lineId)){throw new Error("La línea guardada ya no está disponible.");}selectLine(f.lineId);activeRamal=f.ramal;direction=f.direction==="vuelta"?"vuelta":"ida";$("ramalSelect").value=f.ramal;setupDirections();$("routePanel").hidden=false;await loadRoute();if(route){const i=route.stops.findIndex(s=>String(s.id)===String(f.stopId));if(i>=0)selectStop(i);else{$("mapInfo").textContent="El destino está guardado, pero esa parada no figura en el recorrido cargado.";}}$("routePanel").scrollIntoView({behavior:"smooth",block:"start"});}catch(err){console.error("No se pudo abrir el destino habitual",err);$("routePanel").hidden=true;$("mapInfo").textContent="No se pudo abrir el destino guardado. Elegí la línea y el ramal manualmente.";}}
 function search(){
  const q=$("search").value.trim().toLocaleLowerCase("es"),box=$("results"),matches=[];
  lineMeta.forEach(l=>{
@@ -113,7 +113,7 @@ function search(){
 function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("aria-expanded","false"); }
 
 renderFavorites();renderLines();
-if(favorites.length){openFavorite(favorites[0].key);}
+if(favorites.length){openFavorite(favorites[0].key).catch(err=>console.error("Inicio automático de destino cancelado",err));}
 })();
 </script>
 <script>
