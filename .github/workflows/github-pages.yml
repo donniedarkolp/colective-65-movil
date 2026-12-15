@@ -4,8 +4,10 @@ on:
   push:
     branches:
       - transporte-9-julio-dev
+      - demo-modelo-moderno
     paths:
       - "docs/**"
+      - "demo/**"
       - ".github/workflows/github-pages.yml"
   workflow_dispatch:
 
@@ -29,10 +31,17 @@ jobs:
         uses: actions/checkout@v4
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Preparar sitio
+      - name: Preparar sitio y demo
+        run: |
+          mkdir -p public
+          cp -R docs/. public/
+          if [ "${GITHUB_REF_NAME}" = "demo-modelo-moderno" ]; then
+            cp -R demo public/demo
+          fi
+      - name: Subir sitio
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: public
       - name: Publicar sitio
         id: deployment
         uses: actions/deploy-pages@v4
