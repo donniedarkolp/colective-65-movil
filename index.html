@@ -59,10 +59,22 @@ function getStaticRoute(){
  if(activeLine.id==="561"){const wanted=direction==="ida"?/PARQUE INDUSTRIAL/i:/LA PLATA/i;const x=r561.find(v=>wanted.test(v.descripcion||v.abreviaturaBanderaSMP||""));if(!x)return null;return {title:"561 · Punto a Punto",points:x.puntos.map(p=>[+p[0],+p[1]]),stops:x.paradas.map(p=>({id:p.id,name:p.name||p.id,lat:+p.lat,lng:+p.lng}))};}
  return null;
 }
+async function ensureLeaflet(){
+ if(window.L)return;
+ if(window.__leafletLoading)return window.__leafletLoading;
+ window.__leafletLoading=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
+  script.onload=()=>window.L?resolve():reject(new Error("Leaflet no quedó disponible."));
+  script.onerror=()=>reject(new Error("No se pudo cargar el motor del mapa. Revisá la conexión."));
+  document.head.appendChild(script);
+ });
+ return window.__leafletLoading;
+}
 async function loadRoute(){
  const info=$("mapInfo");
  try{
-  if(!window.L)throw new Error("No se pudo cargar Leaflet. Revisá la conexión e intentá nuevamente.");
+  await ensureLeaflet();
   if(!activeLine||!activeRamal)throw new Error("Primero seleccioná una línea y un ramal.");
   info.textContent="Cargando recorrido "+activeLine.nombre+" · "+activeRamal+"…";
   if(activeLine.id==="oeste"&&activeRamal==="65"&&!r65)r65=await loadData("recorridos-65.json");
