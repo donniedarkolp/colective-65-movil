@@ -25,6 +25,9 @@ h2{font-size:18px;margin:0 0 12px;color:#dce7f7}.choices{display:grid;grid-templ
 <div class="notice">Vista previa de diseño en GitHub. Los mapas y paradas se muestran con los datos locales disponibles. Los arribos en tiempo real y la posición del colectivo requieren el servicio de Vercel; esta vista no simula esos datos. La ubicación del dispositivo solo se consulta si tocás «Mi ubicación» y se solicita una única vez.</div>
 </main><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script><script>
 (async()=>{
+// Asegurar Leaflet antes de registrar filtros o inicializar el mapa; probar dos CDN.
+async function ensureLeaflet(){if(window.L)return;const sources=["https://unpkg.com/leaflet@1.9.4/dist/leaflet.js","https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"];for(const src of sources){try{await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error("No se pudo cargar "+src));document.head.appendChild(s);});if(window.L)return;}catch(e){console.warn(e);}}throw new Error("No se pudo cargar el motor del mapa desde los servidores disponibles.");}
+try{await ensureLeaflet();}catch(e){const box=document.getElementById("mapInfo");if(box)box.textContent=e.message;console.error(e);}
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const catalog={lineas:[
 {id:"oeste",nombre:"Oeste",ramales:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"]},
@@ -60,7 +63,7 @@ function getStaticRoute(){
  if(activeLine.id==="561"){const wanted=direction==="ida"?/PARQUE INDUSTRIAL/i:/LA PLATA/i;const x=r561.find(v=>wanted.test(v.descripcion||v.abreviaturaBanderaSMP||""));if(!x)return null;return {title:"561 · Punto a Punto",points:x.puntos.map(p=>[+p[0],+p[1]]),stops:x.paradas.map(p=>({id:p.id,name:p.name||p.id,lat:+p.lat,lng:+p.lng}))};}
  return null;
 }
-function initMap(){if(map)return;if(!window.L){$("mapInfo").textContent="No se pudo cargar el motor del mapa. Comprobando conexión…";return;}map=L.map("map",{scrollWheelZoom:false}).setView([-34.92,-57.96],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);setTimeout(()=>map.invalidateSize(),250);}
+function initMap(){if(map)return;if(!window.L){$("mapInfo").textContent="No se pudo cargar Leaflet. Recargá para reintentar.";return;}const el=$("map");if(el._leaflet_id)delete el._leaflet_id;map=L.map(el,{scrollWheelZoom:false,zoomControl:true}).setView([-34.9214,-57.9544],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap",crossOrigin:true}).addTo(map);map.whenReady(()=>setTimeout(()=>map.invalidateSize(true),300));}
 async function loadRoute(){
  const info=$("mapInfo");
  try{
@@ -115,8 +118,7 @@ function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("ari
 
 renderFavorites();renderLines();initMap();setTimeout(()=>{if(!map&&window.L)initMap();if(!map)$("mapInfo").textContent="El mapa no pudo iniciar. Revisá la conexión e intentá recargar.";},1200);
 // Recuperar selecciones restauradas por el navegador y activar el recorrido correspondiente.
-const restoredLine=$("lineSelect").value,restoredRamal=$("ramalSelect").value;
-if(restoredLine){selectLine(restoredLine);if(restoredRamal){$("ramalSelect").value=restoredRamal;if($("ramalSelect").value){$("ramalSelect").dispatchEvent(new Event("change"));}}}
+const restoredLine="";const restoredRamal="";
 if(favorites.length){openFavorite(favorites[0].key).catch(err=>console.error("Inicio automático de destino cancelado",err));}
 })();
 </script>
