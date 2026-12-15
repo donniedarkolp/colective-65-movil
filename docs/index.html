@@ -15,28 +15,12 @@ h2{font-size:18px;margin:0 0 12px;color:#dce7f7}.favorites-section{margin:0 0 14
 .stopcard{margin-top:12px;background:#0e192b;border:1px solid #354d6d;border-radius:15px;padding:13px}.stophead{display:flex;justify-content:space-between;align-items:center;gap:10px}.stophead strong{font-size:16px;overflow-wrap:anywhere}.save{border:1px solid #667b98;background:#1c304b;color:#f6ce55;border-radius:11px;padding:10px 12px;font-weight:700;white-space:nowrap}.save.saved{background:#3a321c;border-color:#d9ae3e}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.tool{border:1px solid #526984;background:#1b304d;color:#fff;border-radius:11px;padding:9px 11px;font-size:12px}
 .notice{background:#26354a;padding:12px;border-radius:12px;color:#c5d2e4;font-size:12px;line-height:1.5;margin-top:14px}.stop-hit{width:38px;height:38px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}.stop-dot{display:block;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #e4474f;box-shadow:0 1px 4px #0008;transition:transform .12s ease,background .12s ease,border-color .12s ease}.stop-hit:hover .stop-dot{transform:scale(1.35)}.stop-hit.selected .stop-dot{width:15px;height:15px;background:#f2c94c;border:3px solid #fff;box-shadow:0 0 0 3px #e4474f,0 2px 7px #0008}.bus-live-pin{width:42px;height:42px;border-radius:50%;background:#2864b7;border:2px solid white;text-align:center;line-height:38px;font-size:23px;box-shadow:0 3px 10px #0008}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#17263d;color:#fff}
 @media(max-width:520px){main{padding-top:12px}.brand{margin-bottom:12px}.map{height:64vh;min-height:420px}.panel{padding:12px}.choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.favorite-choice .choice{min-height:58px;font-size:10px;padding:7px 22px 7px 4px}.favorite-choice .choice .emoji{font-size:14px}.favorite-choice .choice small{font-size:9px}} @media(max-width:380px){body{padding-left:10px;padding-right:10px}.choice{font-size:11px;padding:10px 5px}.map{height:60vh;min-height:360px}}
-
-/* Pantalla de arribos: jerarquía visual inspirada en la referencia compartida. */
-.arrival-screen{margin:12px 0}.arrival-hero{padding:17px;border-radius:21px}.arrival-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px}.arrival-eyebrow{font-size:11px;letter-spacing:.09em;color:#aebbd0;margin-bottom:8px}.arrival-eta{font-size:42px;line-height:1;font-weight:850;letter-spacing:-.04em}.arrival-subtitle{font-size:13px;color:#c3cedd;margin-top:8px}.arrival-bus{width:60px;height:60px;flex:0 0 60px;border-radius:18px;background:#2864b7;border:1px solid #6b9bd4;display:grid;place-items:center;font-size:31px}.arrival-screen .mapwrap{margin:0}.arrival-screen .selectors{display:none}.arrival-screen .map{height:34vh;min-height:250px;max-height:360px;border-radius:16px}.arrival-screen .map-actions{margin-top:9px}.arrival-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:#aebbd0;font-size:12px}.arrival-footer button{border:0;background:none;color:#9dc4ff;padding:5px 0;font-size:13px}.arrival-next{padding:17px;border-radius:21px}.arrival-next h3{font-size:18px;margin:0 0 14px}.arrival-cards{display:flex;gap:10px;flex-wrap:wrap}.arrival-time-card{min-width:150px;max-width:100%;background:#1d3453;border-radius:17px;padding:14px;flex:0 0 48%}.arrival-time{font-size:36px;font-weight:850;line-height:1.05}.arrival-time-label{font-size:12px;color:#c3cedd;margin-top:8px}.arrival-next .mapnote{margin:14px 0 10px}.refresh-arrivals{width:auto;min-width:140px}.arrival-screen .leaflet-container{border-radius:16px}
-body.arrival-mode .brand,body.arrival-mode .favorites-section,body.arrival-mode #routePanel{display:none}
-@media(max-width:420px){.arrival-eta{font-size:40px}.arrival-time-card{flex-basis:48%;min-width:0}.arrival-time{font-size:34px}}
 </style></head><body><main>
 <header class="brand"><div class="logo">🚌</div><div><h1>Viaje en Bondi</h1><p>La Plata · Líneas, recorridos y paradas</p></div></header>
 
 <section class="favorites-section"><h2 class="favorites-title">Destinos habituales <span id="favoritesCount" class="favorites-count">0</span></h2><div id="favoritesContent"><p class="empty" style="margin:-5px 0 11px">Próximos arribos · tocá un destino para consultarlo</p><div id="quickFavs" class="choices"></div></div></section><div id="favorites" hidden></div>
 
 <section id="routePanel" class="panel"><h3 id="routeTitle">Mapa de recorridos</h3><div id="ramales" class="ramales"></div><div id="directions" class="directions"></div><div class="mapwrap"><div class="selectors"><div class="selector-field"><label for="lineSelect">Línea</label><select id="lineSelect" class="searchbar"><option value="">Elegí una línea…</option><option value="oeste">Oeste</option><option value="215">215</option><option value="225">225</option><option value="414">414</option><option value="508">508</option><option value="561">561</option><option value="universitaria">Universitaria</option></select></div><div class="selector-field"><label for="ramalSelect">Ramal</label><select id="ramalSelect" class="searchbar" disabled><option value="">Elegí primero una línea</option></select></div></div><div id="map" class="map"></div></div><p id="mapInfo" class="mapnote">Elegí una línea y un ramal para actualizar el mapa.</p><div class="map-actions"><button type="button" class="map-action" id="myLocationMap">Mi ubicación</button><button type="button" class="map-action" id="busLocationMap">Ubicación del bondi</button></div><p id="liveLocationInfo" class="mapnote">La ubicación del colectivo se muestra únicamente cuando el servicio informa coordenadas GPS reales.</p><div id="stopCard" class="stopcard" hidden></div><section id="schedulePanel" class="stopcard" hidden><h3>Horarios y próximos arribos</h3><div id="scheduleContent" class="empty">Seleccioná una parada en el mapa para consultar los horarios.</div></section></section>
-<section id="arrivalScreen" class="arrival-screen" hidden>
- <div class="arrival-hero panel">
-  <div class="arrival-heading"><div><div id="arrivalEyebrow" class="arrival-eyebrow">COLECTIVO · DESTINO</div><div id="arrivalEta" class="arrival-eta">—</div><div id="arrivalEtaLabel" class="arrival-subtitle">Tiempo de llegada no disponible</div></div><div class="arrival-bus">🚌</div></div>
-  <div id="arrivalMapSlot"></div>
-  <p id="arrivalMapNote" class="mapnote">Ubicación GPS disponible solo si el servicio la informa.</p>
-  <div class="map-actions"><button type="button" class="map-action" id="arrivalMyLocation">Mi ubicación</button><button type="button" class="map-action" id="arrivalBusLocation">Ubicación bondi</button></div>
-  <p id="arrivalLiveNote" class="mapnote">La ubicación del colectivo se muestra cuando hay coordenadas GPS reales.</p>
-  <div class="arrival-footer"><button type="button" id="backToArrivals">← Volver al mapa</button><span id="arrivalClock"></span></div>
- </div>
- <section class="arrival-next panel"><h3 id="arrivalNextTitle">Próximos arribos</h3><div id="arrivalCards" class="arrival-cards"><p class="empty">Consultando el servicio…</p></div><p id="arrivalLastCheck" class="mapnote"></p><button type="button" id="refreshArrivals" class="map-action refresh-arrivals">Actualizar arribos</button></section>
-</section>
 <div class="notice">Vista previa de diseño en GitHub. Los mapas y paradas se muestran con los datos locales disponibles. Los arribos en tiempo real y la posición del colectivo requieren el servicio de Vercel; esta vista no simula esos datos. La ubicación del dispositivo solo se consulta si tocás «Mi ubicación» y se solicita una única vez.</div>
 </main><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script><script>
 (async()=>{
@@ -190,25 +174,36 @@ $("busLocationMap").onclick=async()=>{
  if(busMarker)map.removeLayer(busMarker);busMarker=L.marker(located.coords,{icon:L.divIcon({className:"",html:'<div class="bus-live-pin">🚌</div>',iconSize:[42,42],iconAnchor:[21,21]})}).addTo(map).bindPopup("Ubicación GPS informada del colectivo");map.setView(located.coords,16);showLiveLocation("Ubicación GPS del bondi recibida del servicio oficial. La posición puede cambiar con la próxima actualización.");
  }catch(err){showLiveLocation("No se pudo consultar la ubicación del bondi: "+err.message);}finally{button.disabled=false;}
 };
-async function loadStopArrivals(stop){
- const box=$("arrivalResult");
- if(activeLine.id!=="oeste"||activeRamal!=="65"){
-  const msg="La consulta en tiempo real todavía no está habilitada para esta línea y ramal. No se mostrarán tiempos estimados.";
-  if(box)box.textContent=msg;
-  $("arrivalCards").innerHTML='<p class="empty">'+esc(msg)+'</p>';
-  return;
- }
- try{
-  const url="https://colectivo-65-la-plata-zarekuriel-5104.vercel.app/api/arribos?stopId="+encodeURIComponent(stop.id);
-  const response=await fetch(url,{cache:"no-store"}),data=await response.json();
-  if(!response.ok)throw Error(data.error||"Servicio no disponible");
-  const rows=Array.isArray(data)?data:(data.arribos||data.data||data.resultados||[]);
-  if(box)box.textContent=rows.length?"Arribos oficiales recibidos.":"El servicio oficial no informó arribos para esta parada en este momento.";
-  renderArrivalRows(rows);
- }catch(err){
-  const msg="No se pudo consultar el arribo en tiempo real: "+err.message;
-  if(box)box.textContent=msg;
-  $("arrivalCards").innerHTML='<p class="empty">'+esc(msg)+'</p>';
-  $("arrivalEta").textContent="—";$("arrivalEtaLabel").textContent="Sin datos del servicio";
- }
-}>
+async function loadStopArrivals(stop){const box=$("arrivalResult");if(!box)return;if(activeLine.id!=="oeste"||activeRamal!=="65"){box.textContent="La consulta en tiempo real para esta línea y ramal todavía no está habilitada. No se mostrarán tiempos estimados.";return;}try{const url="https://colectivo-65-la-plata-zarekuriel-5104.vercel.app/api/arribos?stopId="+encodeURIComponent(stop.id);const response=await fetch(url,{cache:"no-store"});const data=await response.json();if(!response.ok)throw Error(data.error||"Servicio no disponible");const rows=Array.isArray(data)?data:(data.arribos||data.data||data.resultados||[]);if(!rows.length){box.textContent="El servicio oficial no informó arribos para esta parada en este momento.";return;}box.innerHTML="<b>Próximos colectivos</b>"+rows.slice(0,5).map(x=>'<div class="empty">'+esc(x.linea||x.descripcion||x.bandera||"Oeste 65")+" · "+esc(x.tiempoRestanteArribo||x.tiempo||x.arribo||"Arribo informado")+"</div>").join("");}catch(err){box.textContent="No se pudo consultar el arribo en tiempo real: "+err.message;}}
+function saveFavorite(i){const s=route.stops[i],key=[activeLine.id,activeRamal,direction,s.id].join("|");if(!favorites.some(f=>f.key===key)){favorites.push({key,lineId:activeLine.id,lineName:activeLine.nombre,ramal:activeRamal,direction,index:i,stopId:s.id,stopName:s.name});saveFavs();}const btn=$("saveStop");if(btn){btn.textContent="★ Guardado";btn.classList.add("saved");}}
+function selectStop(i,openMarker=true){const s=route.stops[i];selectedStop=i;stopMarkers.forEach(x=>{const node=x.marker.getElement()?.querySelector(".stop-hit");if(node)node.classList.toggle("selected",x.index===i);});$("stopCard").hidden=false;$("schedulePanel").hidden=false;$("scheduleContent").innerHTML='<div class="empty" id="arrivalResult">Consultando arribos oficiales para la parada '+esc(s.id)+'…</div>';$("stopCard").innerHTML='<div class="stophead"><div><small class="empty">Parada seleccionada</small><br><strong>'+esc(s.name)+'</strong><div class="empty">'+esc(s.id)+' · '+(direction==="ida"?"Ida":"Vuelta")+'</div></div><button id="saveStop" class="save">★ Agregar</button></div><div class="tools"><button class="tool" id="myLocation">Mi ubicación</button><span class="tool">Arribos en tiempo real no disponibles en esta vista</span></div>';
+ const key=[activeLine.id,activeRamal,direction,s.id].join("|");const btn=$("saveStop");if(favorites.some(f=>f.key===key)){btn.textContent="★ Guardado";btn.classList.add("saved")}btn.onclick=()=>saveFavorite(i);
+ $("myLocation").onclick=()=>requestOneLocation();
+ const found=stopMarkers.find(x=>x.index===i);if(found&&openMarker){map.setView(found.marker.getLatLng(),16);found.marker.openPopup();}
+ loadStopArrivals(s);
+}
+function requestOneLocation(){if(locationRequested||!navigator.geolocation){$("mapInfo").textContent="No se pudo solicitar la ubicación en este dispositivo.";return;}locationRequested=true;$("mapInfo").textContent="Consultando tu ubicación una sola vez…";navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(userMarker)map.removeLayer(userMarker);userMarker=L.circleMarker(ll,{radius:9,color:"#fff",weight:3,fillColor:"#1597f6",fillOpacity:1}).addTo(map).bindPopup("Tu ubicación actual");map.fitBounds(L.latLngBounds([ll,...(route?.points||[]).slice(0,1)]).pad(.25),{maxZoom:15});$("mapInfo").textContent="Ubicación obtenida una sola vez. No se realiza seguimiento.";},e=>{$("mapInfo").textContent="No se pudo obtener la ubicación: "+e.message;},{enableHighAccuracy:true,maximumAge:0,timeout:12000});}
+async function openFavorite(key){const f=favorites.find(x=>x.key===key);if(!f)return;try{if(!lineMeta.some(x=>x.id===f.lineId)){throw new Error("La línea guardada ya no está disponible.");}selectLine(f.lineId);activeRamal=f.ramal;direction=f.direction==="vuelta"?"vuelta":"ida";$("ramalSelect").value=f.ramal;setupDirections();$("routePanel").hidden=false;await loadRoute();if(route){const i=route.stops.findIndex(s=>String(s.id)===String(f.stopId));if(i>=0)selectStop(i);else{$("mapInfo").textContent="El destino está guardado, pero esa parada no figura en el recorrido cargado.";}}$("routePanel").scrollIntoView({behavior:"smooth",block:"start"});}catch(err){console.error("No se pudo abrir el destino habitual",err);$("mapInfo").textContent="No se pudo abrir el destino guardado. Elegí la línea y el ramal manualmente.";}}
+function search(){
+ const q=$("search").value.trim().toLocaleLowerCase("es"),box=$("results"),matches=[];
+ lineMeta.forEach(l=>{
+  const matchingRamales=(l.ramales||[]).filter(r=>!q||String(r).toLocaleLowerCase("es").includes(q)||String(l.nombre).toLocaleLowerCase("es").includes(q)||String(l.id).toLocaleLowerCase("es").includes(q));
+  if(matchingRamales.length||(!q&&l.nombre))matches.push({label:l.nombre,sub:(matchingRamales.length?matchingRamales:l.ramales||[]).slice(0,5).join(" · ")+(l.ramales.length>5?" · y más...":""),action:()=>selectLine(l.id)});
+ });
+ favorites.forEach(f=>{if(!q||(f.stopName+" "+f.lineName+" "+f.ramal+" "+f.stopId).toLocaleLowerCase("es").includes(q))matches.unshift({label:"★ "+f.stopName,sub:f.lineName+" · "+f.ramal+" · Favorito",action:()=>openFavorite(f.key)});});
+ if(route&&q)route.stops.forEach((s,i)=>{if((s.id+" "+s.name).toLocaleLowerCase("es").includes(q))matches.push({label:s.name,sub:activeLine.nombre+" · "+s.id,action:()=>selectStop(i)});});
+ box.innerHTML=matches.length?'<div class="result" style="color:#f2c94c;font-size:11px;font-weight:800;letter-spacing:.06em">LÍNEAS Y DESTINOS</div>'+matches.slice(0,18).map((m,i)=>'<button class="result" role="option" data-i="'+i+'"><b>'+esc(m.label)+'</b><small>'+esc(m.sub)+'</small></button>').join(""):'<div class="result">No encontramos coincidencias. Probá con otro número o nombre.</div>';
+ box.hidden=false;$("search").setAttribute("aria-expanded","true");
+ box.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const m=matches[+b.dataset.i];box.hidden=true;$("search").setAttribute("aria-expanded","false");$("search").value=(m.label.startsWith("★ ")?m.label.slice(2):m.label);m.action();});
+}
+function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("aria-expanded","false"); }
+
+renderFavorites();renderLines();
+// Primero se muestra el mapa base, sin recorridos ni paradas. Los filtros solo agregan capas al mapa.
+initMap();
+setTimeout(()=>{if(!map&&window.L)initMap();if(!map)$("mapInfo").textContent="No se pudo iniciar el mapa base. Comprobá la conexión.";},1000);
+// No abrir favoritos automáticamente: la primera vista debe ser el mapa limpio.
+})();
+</script>
+<!-- pages-build-trigger-20261215-1328 -->
+</body></html>
