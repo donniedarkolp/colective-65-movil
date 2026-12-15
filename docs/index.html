@@ -123,7 +123,7 @@ function search(){
 }
 function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("aria-expanded","false"); }
 
-renderFavorites();renderLines();
+renderFavorites();renderLines();window.__viajeMainReady=true;
 })();
 </script>
 <script>
@@ -132,6 +132,28 @@ renderFavorites();renderLines();
  const catalogo={oeste:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],"215":["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"],"225":["Gómez","Haras del Sur","C. Roca · Haras del Sur"],"414":["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"],"508":["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],"561":["Punto a Punto"],universitaria:["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"]};
  function iniciar(){const linea=document.getElementById("lineSelect"),ramal=document.getElementById("ramalSelect");if(!linea||!ramal)return;function actualizar(){const id=linea.value,opciones=catalogo[id]||[];ramal.replaceChildren();const inicial=document.createElement("option");inicial.value="";inicial.textContent=id?"Elegí un ramal…":"Elegí primero una línea";ramal.appendChild(inicial);opciones.forEach(nombre=>{const o=document.createElement("option");o.value=nombre;o.textContent=nombre;ramal.appendChild(o)});ramal.disabled=!id||!opciones.length;ramal.setAttribute("aria-disabled",String(ramal.disabled));ramal.value="";ramal.style.opacity=ramal.disabled?".55":"1";ramal.style.pointerEvents=ramal.disabled?"none":"auto"}linea.addEventListener("change",actualizar);actualizar()}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar,{once:true});else iniciar();
+})();
+</script>
+<script>
+(function(){
+ if(window.__viajeMainReady)return;
+ const $=id=>document.getElementById(id);
+ const catalogs={oeste:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],"215":["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"],"225":["Gómez","Haras del Sur","C. Roca · Haras del Sur"],"414":["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"],"508":["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],"561":["Punto a Punto"],universitaria:["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"]};
+ let map=null,layer=null,busy=false;
+ function fill(){const l=$("lineSelect"),r=$("ramalSelect");if(!l||!r)return;const a=catalogs[l.value]||[];r.innerHTML='<option value="">Elegí un ramal…</option>'+a.map(x=>'<option value="'+x.replace(/"/g,"&quot;")+'">'+x+'</option>').join("");r.disabled=!l.value;}
+ async function loadLeaflet(){if(window.L)return;await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js";s.onload=ok;s.onerror=()=>no(Error("No se pudo cargar Leaflet"));document.head.appendChild(s)});if(!window.L)throw Error("Leaflet no disponible");}
+ async function show(){if(busy)return;busy=true;const panel=$("routePanel"),info=$("mapInfo");panel.hidden=false;info.textContent="Cargando recorrido oficial…";try{
+ if($("lineSelect").value!=="oeste"||$("ramalSelect").value!=="65"){info.textContent="Este ramal todavía no tiene el recorrido incorporado en esta vista.";return;}
+ await loadLeaflet();const response=await fetch("./recorridos-65.json",{cache:"no-store"});if(!response.ok)throw Error("No se pudieron leer los datos del recorrido");const data=await response.json(),r=data.ida;if(!r||!r.puntos||!r.paradas)throw Error("Formato de recorrido inválido");
+ $("routeTitle").textContent="Oeste 65 · Ramal 65 · Ida";const el=$("map");el.style.height="48vh";el.style.minHeight="310px";
+ if(!map){map=L.map(el,{scrollWheelZoom:false}).setView([-34.92,-57.96],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}
+ if(layer)layer.remove();layer=L.featureGroup().addTo(map);const pts=r.puntos.map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite));L.polyline(pts,{color:"#f2b632",weight:5}).addTo(layer);
+ r.paradas.forEach(p=>{const lat=Number(p.latitudParada),lng=Number(p.longitudParada);if(Number.isFinite(lat)&&Number.isFinite(lng))L.marker([lat,lng]).addTo(layer).bindPopup((p.descripcion||p.identificador||"Parada")+"<br>"+(p.identificador||""));});
+ if(layer.getLayers().length)map.fitBounds(layer.getBounds().pad(.08));setTimeout(()=>map.invalidateSize(),250);info.textContent=r.paradas.length+" paradas · Recorrido oficial cargado.";
+ }catch(e){console.error(e);info.textContent="Error al cargar el recorrido: "+e.message;}finally{busy=false;}}
+ function start(){if(window.__viajeMainReady)return;const l=$("lineSelect"),r=$("ramalSelect");if(!l||!r)return;l.addEventListener("change",()=>{fill();panelHide()});r.addEventListener("change",show);fill();}
+ function panelHide(){$("routePanel").hidden=true;}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
 </body></html>
