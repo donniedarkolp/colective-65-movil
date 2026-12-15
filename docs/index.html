@@ -15,6 +15,45 @@ h2{font-size:18px;margin:0 0 12px;color:#dce7f7}.choices{display:grid;grid-templ
 .stopcard{margin-top:12px;background:#0e192b;border:1px solid #354d6d;border-radius:15px;padding:13px}.stophead{display:flex;justify-content:space-between;align-items:center;gap:10px}.stophead strong{font-size:16px;overflow-wrap:anywhere}.save{border:1px solid #667b98;background:#1c304b;color:#f6ce55;border-radius:11px;padding:10px 12px;font-weight:700;white-space:nowrap}.save.saved{background:#3a321c;border-color:#d9ae3e}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.tool{border:1px solid #526984;background:#1b304d;color:#fff;border-radius:11px;padding:9px 11px;font-size:12px}
 .notice{background:#26354a;padding:12px;border-radius:12px;color:#c5d2e4;font-size:12px;line-height:1.5;margin-top:14px}.pin{width:27px;height:27px;border-radius:50%;background:#f2c94c;color:#17243b;border:2px solid white;text-align:center;line-height:23px;font-weight:800;box-shadow:0 2px 7px #0008}.pin.selected{background:#2864b7;color:white}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#17263d;color:#fff}
 @media(max-width:380px){body{padding-left:12px;padding-right:12px}.choice{font-size:11px;padding:10px 5px}.map{height:45vh;min-height:290px}}
+
+/* Identidad visual alineada con la versión estable de Vercel */
+:root{color-scheme:dark;--navy:#101827;--surface:#151d32;--surface-2:#1d304d;--border:#293751;--muted:#aab7ca;--blue:#2864b7;--green:#187a62;--focus:#79a9e8}
+body{background:radial-gradient(ellipse at top,#1b3150 0%,#101827 52%,#080d16 100%);color:#f7f9ff}
+main{max-width:560px;padding-top:24px}
+.brand{gap:12px;margin:8px 0 25px}
+.logo{width:48px;height:48px;border-radius:14px;background:#1d3556;color:#fff;box-shadow:inset 0 0 0 1px #42658e}
+.brand h1{font-size:22px;font-weight:750;letter-spacing:-.02em}
+.brand p{font-size:14px;color:#aab7ca;margin-top:4px}
+.selector-field label{color:#c2cee0;font-size:13px}
+.searchbar{height:52px;border:1px solid #52647e;background:#17263d;border-radius:15px;color:#fff;font-size:15px;padding:0 13px;box-shadow:0 5px 18px #0002}
+.searchbar:focus{outline:2px solid #79a9e8;outline-offset:1px}
+.searchbar:disabled{opacity:.55}
+h2{font-size:19px;font-weight:750;color:#dce7f7;letter-spacing:-.015em}
+.panel{background:#151d32;border:1px solid #293751;border-radius:22px;padding:18px 16px;margin:16px 0 22px;box-shadow:0 8px 24px #0002}
+.panel h3{font-size:17px;font-weight:750;margin:0 0 14px;color:#f7f9ff}
+.choice{min-height:72px;border-radius:16px;padding:11px 10px;font-size:13px;box-shadow:0 4px 12px #0002;transition:transform .15s,filter .15s}
+.choice:first-child{background:#2864b7}
+.choice:nth-child(2){background:#187a62}
+.choice:active{transform:scale(.985);filter:brightness(1.08)}
+.choice small{color:#dce8f8;font-size:11px}
+.empty{color:#aebbd0}
+.fav{background:#1d304d;border:1px solid #344c6c;border-radius:14px;padding:13px}
+.fav .star{color:#f6c945}
+.line{background:#17263d;border:1px solid #304663;border-radius:16px;min-height:70px}
+.line.active{border-color:#79a9e8;box-shadow:0 0 0 2px #79a9e855}
+.chip{background:#1d304d;border-color:#52647e;border-radius:13px;padding:10px 13px}
+.chip.active{background:#2864b7;border-color:#79a9e8}
+.map{border-radius:16px;border:1px solid #385274;background:#172943;box-shadow:0 5px 18px #0002}
+.stopcard{background:linear-gradient(145deg,#1b3150,#111a2d);border:1px solid #365276;border-radius:18px;padding:16px}
+.save{background:#1d3556;border-color:#6689b5;color:#fff;border-radius:13px}
+.save.saved{background:#187a62;border-color:#54b99d;color:#fff}
+.tool{background:#1d304d;border-color:#52647e;border-radius:13px;padding:10px 13px}
+.notice{background:#26354a;border:1px solid #344c6c;border-radius:14px;color:#c5d2e4;padding:13px 14px}
+.results{background:#111d30;border-color:#354d6d;border-radius:16px}
+.result{border-bottom-color:#293d58}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#17263d;color:#fff}
+.leaflet-popup-content button{background:#2864b7;color:#fff;border:0;border-radius:8px;padding:7px 10px;margin-top:7px}
+@media(max-width:380px){main{padding-top:18px}.panel{padding:16px 14px}.choice{font-size:11px}}
 </style></head><body><main>
 <header class="brand"><div class="logo">🚌</div><div><h1>Viaje en Bondi</h1><p>La Plata · Líneas, recorridos y paradas</p></div></header>
 <div class="selectors"><div class="selector-field"><label for="lineSelect">Línea</label><select id="lineSelect" class="searchbar"><option value="">Elegí una línea…</option><option value="oeste">Oeste</option><option value="215">215</option><option value="225">225</option><option value="414">414</option><option value="508">508</option><option value="561">561</option><option value="universitaria">Universitaria</option></select></div><div class="selector-field"><label for="ramalSelect">Ramal</label><select id="ramalSelect" class="searchbar" disabled><option value="">Elegí primero una línea</option></select></div></div><section><h2>¿Hacia dónde vas?</h2><div id="quickFavs" class="choices"></div></section>
