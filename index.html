@@ -126,7 +126,8 @@ function renderFavorites(){
 function renderLines(){ $("lineSelect").innerHTML='<option value="">Elegí una línea…</option>'+lineMeta.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nombre)+'</option>').join("");}
 function renderLineCards(){
  const box=$("lineGrid");if(!box)return;
- box.innerHTML=lineMeta.map(l=>'<button class="line" type="button" data-line="'+esc(l.id)+'"><strong>'+esc(l.nombre)+'</strong><small>'+esc(l.ramales.length+' ramales publicados')+'</small></button>').join("");
+ const descriptions={oeste:"24 ramales publicados","215":"Ramales A, B, C, D y El Peligro · mapa oficial","225":"Gómez y variantes Haras del Sur · mapa oficial","414":"Florencio Varela · primera parada verificada","508":"Punto a Punto · semirrápido","561":"Punto a Punto · semirrápido",universitaria:"2 variantes de regreso · recorrido oficial"};
+ box.innerHTML=lineMeta.map(l=>'<button class="line" type="button" data-line="'+esc(l.id)+'"><strong>'+esc(l.nombre)+'</strong><small>'+esc(descriptions[l.id]||l.ramales.length+' ramales publicados')+'</small></button>').join("");
  box.querySelectorAll("[data-line]").forEach(b=>b.onclick=()=>{selectLine(b.dataset.line);$("ramales").scrollIntoView({behavior:"smooth",block:"nearest"});});
 }
 $("lineSelect").addEventListener("change",e=>{if(e.target.value)selectLine(e.target.value);else{$("ramalSelect").innerHTML='<option value="">Elegí primero una línea</option>';$("ramalSelect").disabled=true;$("routePanel").hidden=true;}});
