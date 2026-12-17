@@ -1,3 +1,5 @@
+const arrivalCache = globalThis.__viajemosArrivalCache || (globalThis.__viajemosArrivalCache = new Map());
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   const stopId = String((req.query && req.query.idParada) || "").trim().toUpperCase();
@@ -5,6 +7,13 @@ export default async function handler(req, res) {
   const lineasPermitidas = new Set(["141", "144", "146", "147", "148"]);
   if (!/^LP\d+$/.test(stopId)) return res.status(400).json({ error: "Identificador de parada inválido" });
   if (!lineasPermitidas.has(codigoLinea)) return res.status(400).json({ error: "Código de línea inválido o faltante" });
+
+  const cacheKey = codigoLinea + ":" + stopId;
+  const cached = arrivalCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < 20 * 1000) {
+    res.setHeader("X-Data-Cache", "HIT");
+    return res.status(200).json({ ...cached.data, cache: true, cacheAgeMs: Date.now() - cached.at });
+  }
 
   const pageUrl = "https://cuandollega.smartmovepro.net/nuevedejulio/recorridos";
   const browserHeaders = {
@@ -68,7 +77,8 @@ export default async function handler(req, res) {
             data = null;
           }
           if (data && upstream.ok && Array.isArray(data.arribos)) {
-            return res.status(200).json(data);
+            arrivalCache.set(cacheKey, { at: Date.now(), data });
+            return res.status(200).json({ ...data, cache: false });
           }
           if (data && !upstream.ok) {
             lastError = { stage: "arrivals", status: upstream.status, detail: data };
@@ -86,6 +96,10 @@ export default async function handler(req, res) {
   }
 
   const limited = lastError && lastError.status === 429;
+  if (limited && cached && Date.now() - cached.at < 2 * 60 * 1000) {
+    res.setHeader("X-Data-Cache", "STALE");
+    return res.status(200).json({ ...cached.data, cache: true, stale: true, cacheAgeMs: Date.now() - cached.at });
+  }
   if (limited) res.setHeader("Retry-After", "60");
   return res.status(limited ? 429 : 502).json({
     error: limited ? "Cuándo Llega está limitando temporalmente las consultas de arribos" : "No se pudieron recuperar los arribos de Cuándo Llega",
