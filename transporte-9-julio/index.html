@@ -55,7 +55,31 @@ throw error;
 }
 async function loadStopData(lineId,ramal){
 if(lineId==="oeste"){
-if(String(ramal).trim()!=="65")throw Error("Por ahora solo está integrado el mapa del ramal Oeste 65");
+if(String(ramal).trim()!=="65"){
+const payload=await getRecorridos("141");
+const prefix=String(ramal).trim()+"_";
+const candidates=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith(prefix));
+const directionOf=route=>{
+const code=String(route.puntos&&route.puntos[0]&&route.puntos[0].abreviaturaBanderaSMP||"").trim().toUpperCase();
+return /(?:^|[\\s_])I$/.test(code)?"ida":/(?:^|[\\s_])V$/.test(code)?"vuelta":null;
+};
+const idaRecords=candidates.filter(x=>directionOf(x)==="ida");
+const vueltaRecords=candidates.filter(x=>directionOf(x)==="vuelta");
+if(idaRecords.length!==1||vueltaRecords.length!==1){
+const available=[...new Set(candidates.map(x=>x.abreviaturaBanderaSMP))];
+throw Error(available.length?"El ramal "+ramal+" tiene varias variantes oficiales y todavía no están diferenciadas en el selector.":"Cuándo Llega no publicó un par ida/vuelta verificable para el ramal "+ramal+".");
+}
+const normalize=(route,title)=>({
+titulo:title,
+puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
+paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||"").replace(/\\s+/g,""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>/^LP\\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
+});
+const ida=normalize(idaRecords[0],"Ramal "+ramal+" · ida");
+const vuelta=normalize(vueltaRecords[0],"Ramal "+ramal+" · vuelta");
+if(ida.puntos.length<2||vuelta.puntos.length<2||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido oficial del ramal "+ramal+" no tiene puntos o paradas suficientes");
+stopData={tipo:"oficial",fuente:"Cuándo Llega · consulta en vivo",ida,vuelta};
+return stopData;
+}
 const response=await fetch("./recorridos-65.json",{cache:"no-store"});
 if(!response.ok)throw Error("No se pudo cargar el recorrido original de Oeste 65");
 const payload=await response.json();
