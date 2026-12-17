@@ -134,7 +134,7 @@ function renderFavorites(){
  const box=$("favorites"),quick=$("quickFavs");
  if(!favorites.length){box.innerHTML='<div class="empty">Todavía no guardaste paradas. Buscá una línea, elegí una parada y tocá la estrella.<\/div>';quick.innerHTML='<div class="empty" style="grid-column:1/-1">Guardá tus destinos frecuentes y aparecerán acá.<\/div>';return}
  box.innerHTML=favorites.map(f=>'<div class="fav"><span class="star">★<\/span><span><b>'+esc(f.stopName)+'<\/b><small>'+esc(f.lineName+' · '+f.ramal+' · '+(f.direction==='ida'?'Ida':'Vuelta'))+'<\/small><\/span><button class="remove" data-remove="'+esc(f.key)+'" aria-label="Quitar favorito">×<\/button><\/div>').join("");
- quick.innerHTML=favorites.slice(0,2).map(f=>'<button class="choice" data-openfav="'+esc(f.key)+'"><span class="emoji">★<\/span><span>'+esc(f.stopName)+'<small>'+esc(f.lineName+' · '+f.ramal)<\/small><\/span><\/button>').join("");
+ quick.innerHTML=favorites.slice(0,2).map(f=>'<button class="choice" data-openfav="'+esc(f.key)+'"><span class="emoji">★<\/span><span>'+esc(f.stopName)+'<small>'+esc(f.lineName+' · '+f.ramal)+'</small><\/span><\/button>').join("");
  box.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{favorites=favorites.filter(f=>f.key!==b.dataset.remove);saveFavs()});
  quick.querySelectorAll("[data-openfav]").forEach(b=>b.onclick=()=>openFavorite(b.dataset.openfav));
 }
