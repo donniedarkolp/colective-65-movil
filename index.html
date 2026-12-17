@@ -74,6 +74,7 @@ h2{font-size:19px;font-weight:750;color:#dce7f7;letter-spacing:-.015em}
 .explore-panel .selectors{margin-bottom:5px}
 .explore-panel .panel{margin-top:14px}
 @media(max-width:380px){.legacy-choice{font-size:10px;padding:9px 5px}.legacy-choice>span:first-child{font-size:19px}}
+.stoplist{display:grid;grid-template-columns:1fr;gap:7px;max-height:360px;overflow:auto}.stoplist .tool{text-align:left;white-space:normal;line-height:1.35}.stoplist .tool:active{border-color:#f2b632;background:#304361}
 </style></head><body><main>
 <header class="brand"><div class="logo">🚌</div><div><h1>Viaje en Bondi</h1><p>La Plata · Líneas, recorridos y paradas</p></div></header>
 <section class="search-section">
@@ -220,7 +221,7 @@ async function loadStopArrivals(stop){
  if(!stop?.id){box.textContent="Esta parada todavía no tiene un identificador oficial para consultar arribos.";return;}
  box.textContent="Consultando arribos oficiales en tiempo real…";
  try{
-  const url="/api/arribos?idParada="+encodeURIComponent(stop.id);
+  const url="https://viajemos-en-bondi.vercel.app/api/arribos?idParada="+encodeURIComponent(stop.id);
   const response=await fetch(url,{cache:"no-store",headers:{Accept:"application/json"}});
   const data=await response.json();
   if(!response.ok)throw Error(data.error||"Servicio de arribos no disponible");
