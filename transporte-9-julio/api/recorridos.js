@@ -37,11 +37,11 @@ export default async function handler(req, res) {
     Referer: "https://cuandollega.smartmovepro.net/nuevedejulio",
     "Upgrade-Insecure-Requests": "1"
   };
-  const retryable = new Set([403, 408, 425, 429, 500, 502, 503, 504]);
+  const retryable = new Set([408, 425, 500, 502, 503, 504]);
   let lastError = null;
 
   // Cada intento obtiene una sesión nueva, con su propio token CSRF y cookies.
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const page = await fetch(pageUrl, {
         headers: browserHeaders,
@@ -152,15 +152,17 @@ export default async function handler(req, res) {
       };
     }
 
-    if (attempt < 3) {
+    if (attempt < 1) {
       await new Promise(resolve => setTimeout(resolve, 350 * (attempt + 1)));
     }
   }
 
-  return res.status(502).json({
-    error: "No se pudieron recuperar los recorridos de Cuándo Llega después de renovar la sesión y reintentar",
+  const limited = lastError && lastError.status === 429;
+  if (limited) res.setHeader("Retry-After", "60");
+  return res.status(limited ? 429 : 502).json({
+    error: limited ? "Cuándo Llega está limitando temporalmente las consultas de recorridos" : "No se pudieron recuperar los recorridos de Cuándo Llega",
     retryable: true,
-    attempts: 4,
+    attempts: 2,
     detail: lastError
   });
 }
