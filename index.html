@@ -195,18 +195,22 @@ async function loadRoute(){
   if(!route){info.textContent="El ramal "+activeRamal+" está en el catálogo, pero todavía no tiene su trazado y paradas incorporados. No se muestra un mapa aproximado.";if(routeLayer){routeLayer.remove();routeLayer=null;}return;}
   if(!Array.isArray(route.points)||!Array.isArray(route.stops)||!route.points.length)throw new Error("Los datos del recorrido están incompletos.");
   $("routeTitle").textContent=route.title+" · "+(direction==="ida"?"Ida":"Vuelta");
-  info.textContent=route.stops.length+" paradas disponibles · Trazado guardado del proyecto.";
+  info.textContent=route.stops.length+" paradas de referencia · Trazado disponible. Las coordenadas y arribos se muestran solo cuando están verificados.";
   if(!map){map=L.map("map",{scrollWheelZoom:false}).setView([-34.92,-57.96],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}
   if(routeLayer)routeLayer.remove();routeLayer=L.featureGroup().addTo(map);stopMarkers=[];
   if(route.points.length>1)L.polyline(route.points,{color:"#f2b632",weight:5,opacity:.92}).addTo(routeLayer);
   route.stops.forEach((stop,i)=>{
    if(!Number.isFinite(stop.lat)||!Number.isFinite(stop.lng))return;
    const marker=L.marker([stop.lat,stop.lng],{icon:L.divIcon({className:"",html:'<div class="pin">'+(i+1)+'</div>',iconSize:[27,27],iconAnchor:[13,13]})}).addTo(routeLayer);
-   marker.bindPopup("<b>"+esc(stop.name)+"</b><br>"+esc(stop.id)+"<br><button type='button' data-stop-index='"+i+"'>★ Agregar a favoritos</button>");
+   marker.bindPopup("<b>"+esc(stop.name)+"</b><br>"+esc(stop.id||"Identificador oficial no disponible")+"<br><button type='button' data-stop-index='"+i+"'>Ver parada</button>");
    marker.on("click",()=>selectStop(i));
-   marker.on("popupopen",ev=>{const button=ev.popup.getElement().querySelector("[data-stop-index]");if(button)button.onclick=()=>{selectStop(i);const save=document.getElementById("saveStop");if(save)save.click();map.closePopup();};});
+   marker.on("popupopen",ev=>{const button=ev.popup.getElement().querySelector("[data-stop-index]");if(button)button.onclick=()=>{selectStop(i);map.closePopup();};});
    stopMarkers.push({marker,index:i,stop});
   });
+  let stopList=document.getElementById("routeStopList");
+  if(!stopList){stopList=document.createElement("section");stopList.id="routeStopList";stopList.className="stopcard";document.getElementById("map").insertAdjacentElement("afterend",stopList);}
+  stopList.innerHTML="<h3>Paradas del recorrido</h3><div class='stoplist'>"+route.stops.map((s,i)=>'<button type="button" class="tool" data-route-stop="'+i+'">'+(i+1)+". "+esc(s.name)+(s.id?" · "+esc(s.id):"")+"</button>").join("")+"</div>";
+  stopList.querySelectorAll("[data-route-stop]").forEach(b=>b.addEventListener("click",()=>selectStop(Number(b.dataset.routeStop))));
   if(routeLayer.getLayers().length)map.fitBounds(routeLayer.getBounds().pad(.1),{maxZoom:15});
   setTimeout(()=>map.invalidateSize(),150);
  }catch(error){console.error("Error al cargar recorrido",error);info.textContent="No se pudo mostrar el mapa: "+error.message;}
@@ -231,13 +235,13 @@ async function loadStopArrivals(stop){
  }
 }
 function selectStop(i){const s=route.stops[i];selectedStop=i;$("stopCard").hidden=false;$("schedulePanel").hidden=false;$("scheduleContent").innerHTML='<div class="empty" id="arrivalResult">Consultando arribos oficiales para la parada '+esc(s.id)+'…</div>';$("stopCard").innerHTML='<div class="stophead"><div><small class="empty">Parada seleccionada</small><br><strong>'+esc(s.name)+'</strong><div class="empty">'+esc(s.id)+' · '+(direction==="ida"?"Ida":"Vuelta")+'</div></div><button id="saveStop" class="save">★ Agregar</button></div><div class="tools"><button class="tool" id="myLocation">Mi ubicación</button><span class="tool">Arribos en tiempo real no disponibles en esta vista</span></div>';
- const key=[activeLine.id,activeRamal,direction,s.id].join("|");const btn=$("saveStop");if(favorites.some(f=>f.key===key)){btn.textContent="★ Guardado";btn.classList.add("saved")}btn.onclick=()=>{if(!favorites.some(f=>f.key===key)){favorites.push({key,lineId:activeLine.id,lineName:activeLine.nombre,ramal:activeRamal,direction,index:i,stopId:s.id,stopName:s.name});saveFavs();btn.textContent="★ Guardado";btn.classList.add("saved")}};
+ const key=[activeLine.id,activeRamal,direction,s.id||s.name,i].join("|");const btn=$("saveStop");if(favorites.some(f=>f.key===key)){btn.textContent="★ Guardado";btn.classList.add("saved")}btn.onclick=()=>{if(!favorites.some(f=>f.key===key)){favorites.push({key,lineId:activeLine.id,lineName:activeLine.nombre,ramal:activeRamal,direction,index:i,stopIndex:i,stopId:s.id||null,stopName:s.name});saveFavs();btn.textContent="★ Guardado";btn.classList.add("saved")}};
  $("myLocation").onclick=()=>requestOneLocation();
  const found=stopMarkers.find(x=>x.index===i);if(found){map.setView(found.marker.getLatLng(),16);found.marker.openPopup();}
  loadStopArrivals(s);
 }
 function requestOneLocation(){if(locationRequested||!navigator.geolocation){$("mapInfo").textContent="No se pudo solicitar la ubicación en este dispositivo.";return;}locationRequested=true;$("mapInfo").textContent="Consultando tu ubicación una sola vez…";navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(userMarker)map.removeLayer(userMarker);userMarker=L.circleMarker(ll,{radius:9,color:"#fff",weight:3,fillColor:"#1597f6",fillOpacity:1}).addTo(map).bindPopup("Tu ubicación actual");map.fitBounds(L.latLngBounds([ll,...(route?.points||[]).slice(0,1)]).pad(.25),{maxZoom:15});$("mapInfo").textContent="Ubicación obtenida una sola vez. No se realiza seguimiento.";},e=>{$("mapInfo").textContent="No se pudo obtener la ubicación: "+e.message;},{enableHighAccuracy:true,maximumAge:0,timeout:12000});}
-async function openFavorite(key){const f=favorites.find(x=>x.key===key);if(!f)return;selectLine(f.lineId);activeRamal=f.ramal;direction=f.direction;loadRoute();if(route){const i=route.stops.findIndex(s=>s.id===f.stopId);if(i>=0)selectStop(i)}}
+async function openFavorite(key){const f=favorites.find(x=>x.key===key);if(!f)return;selectLine(f.lineId);activeRamal=f.ramal;direction=f.direction;loadRoute();if(route){const i=Number.isInteger(f.stopIndex)?f.stopIndex:route.stops.findIndex(s=>s.id===f.stopId);if(i>=0)selectStop(i)}}
 function search(){
  const q=$("search").value.trim().toLocaleLowerCase("es"),box=$("results"),matches=[];
  lineMeta.forEach(l=>{
