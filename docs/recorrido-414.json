@@ -300,10 +300,508 @@
     ],
     "paradas": [
       {
-        "id": "LP1500",
-        "name": "LP1500 · Avenida 13 y Avenida 32",
-        "lat": -34.906329,
-        "lng": -57.975025
+        "id": null,
+        "name": "Calle 41 421",
+        "lat": null,
+        "lng": null,
+        "orden": 1,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida 44 N°653",
+        "lat": null,
+        "lng": null,
+        "orden": 2,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Plaza Juan José Paso y Avenida 13",
+        "lat": null,
+        "lng": null,
+        "orden": 3,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida 13 y Calle 42",
+        "lat": null,
+        "lng": null,
+        "orden": 4,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Plaza Belgrano",
+        "lat": null,
+        "lng": null,
+        "orden": 5,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida 13 y Calle 36",
+        "lat": null,
+        "lng": null,
+        "orden": 6,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida 13 y Avenida 32",
+        "lat": null,
+        "lng": null,
+        "orden": 7,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida 13 y Avenida 526",
+        "lat": null,
+        "lng": null,
+        "orden": 8,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 517",
+        "lat": null,
+        "lng": null,
+        "orden": 9,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Carrefour / Sodimac",
+        "lat": null,
+        "lng": null,
+        "orden": 10,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Avenida 508",
+        "lat": null,
+        "lng": null,
+        "orden": 11,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 505",
+        "lat": null,
+        "lng": null,
+        "orden": 12,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "República de los Niños",
+        "lat": null,
+        "lng": null,
+        "orden": 13,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 495",
+        "lat": null,
+        "lng": null,
+        "orden": 14,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 493",
+        "lat": null,
+        "lng": null,
+        "orden": 15,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 489",
+        "lat": null,
+        "lng": null,
+        "orden": 16,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 485",
+        "lat": null,
+        "lng": null,
+        "orden": 17,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 483",
+        "lat": null,
+        "lng": null,
+        "orden": 18,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 480",
+        "lat": null,
+        "lng": null,
+        "orden": 19,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 476",
+        "lat": null,
+        "lng": null,
+        "orden": 20,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 473 bis",
+        "lat": null,
+        "lng": null,
+        "orden": 21,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 473",
+        "lat": null,
+        "lng": null,
+        "orden": 22,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 467",
+        "lat": null,
+        "lng": null,
+        "orden": 23,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 462",
+        "lat": null,
+        "lng": null,
+        "orden": 24,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 458",
+        "lat": null,
+        "lng": null,
+        "orden": 25,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 454",
+        "lat": null,
+        "lng": null,
+        "orden": 26,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 450",
+        "lat": null,
+        "lng": null,
+        "orden": 27,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 446",
+        "lat": null,
+        "lng": null,
+        "orden": 28,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 426",
+        "lat": null,
+        "lng": null,
+        "orden": 29,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 419",
+        "lat": null,
+        "lng": null,
+        "orden": 30,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 415",
+        "lat": null,
+        "lng": null,
+        "orden": 31,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 411",
+        "lat": null,
+        "lng": null,
+        "orden": 32,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 408",
+        "lat": null,
+        "lng": null,
+        "orden": 33,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 405",
+        "lat": null,
+        "lng": null,
+        "orden": 34,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 403",
+        "lat": null,
+        "lng": null,
+        "orden": 35,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano",
+        "lat": null,
+        "lng": null,
+        "orden": 36,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Parque Iraola",
+        "lat": null,
+        "lng": null,
+        "orden": 37,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino Parque Centenario y Camino General Belgrano",
+        "lat": null,
+        "lng": null,
+        "orden": 38,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino Parque Centenario y Calle 423",
+        "lat": null,
+        "lng": null,
+        "orden": 39,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino Parque Centenario y Calle 417",
+        "lat": null,
+        "lng": null,
+        "orden": 40,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Rotonda de Alpargatas",
+        "lat": null,
+        "lng": null,
+        "orden": 41,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y Juana Azurduy",
+        "lat": null,
+        "lng": null,
+        "orden": 42,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y La Esmeralda",
+        "lat": null,
+        "lng": null,
+        "orden": 43,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y Luján (Puente Bosques)",
+        "lat": null,
+        "lng": null,
+        "orden": 44,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y Ascasubi",
+        "lat": null,
+        "lng": null,
+        "orden": 45,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y Avenida Bosques",
+        "lat": null,
+        "lng": null,
+        "orden": 46,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y San José",
+        "lat": null,
+        "lng": null,
+        "orden": 47,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y La Meca",
+        "lat": null,
+        "lng": null,
+        "orden": 48,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Colectora Avenida Calchaquí y Avenida Eva Perón",
+        "lat": null,
+        "lng": null,
+        "orden": 49,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Los Ángeles y Avenida Calchaquí",
+        "lat": null,
+        "lng": null,
+        "orden": 50,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Los Ángeles y Bogotá",
+        "lat": null,
+        "lng": null,
+        "orden": 51,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Juan Domingo Perón y Remedios de Escalada",
+        "lat": null,
+        "lng": null,
+        "orden": 52,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Perón y Beruti",
+        "lat": null,
+        "lng": null,
+        "orden": 53,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Perón y Sucre",
+        "lat": null,
+        "lng": null,
+        "orden": 54,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Perón y Granaderos de San Martín",
+        "lat": null,
+        "lng": null,
+        "orden": 55,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Perón y La Rioja",
+        "lat": null,
+        "lng": null,
+        "orden": 56,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Instituto de Formación Docente N° 54",
+        "lat": null,
+        "lng": null,
+        "orden": 57,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Estación Zeballos",
+        "lat": null,
+        "lng": null,
+        "orden": 58,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Juan Domingo Perón y Bolivia",
+        "lat": null,
+        "lng": null,
+        "orden": 59,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Juan Domingo Perón e Italia",
+        "lat": null,
+        "lng": null,
+        "orden": 60,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Juan Domingo Perón y Antognoli",
+        "lat": null,
+        "lng": null,
+        "orden": 61,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Fiscalía de Florencio Varela",
+        "lat": null,
+        "lng": null,
+        "orden": 62,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Estación Varela",
+        "lat": null,
+        "lng": null,
+        "orden": 63,
+        "fuente": "Moovit · referencia no oficial"
       }
     ]
   },
@@ -701,11 +1199,519 @@
     ],
     "paradas": [
       {
-        "id": "LP8557",
-        "name": "LP8557 · sentido La Plata",
-        "lat": -34.852895,
-        "lng": -58.137256
+        "id": null,
+        "name": "Estación Varela",
+        "lat": null,
+        "lng": null,
+        "orden": 1,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Fiscalía de Florencio Varela",
+        "lat": null,
+        "lng": null,
+        "orden": 2,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Juan Domingo Perón y Antognoli",
+        "lat": null,
+        "lng": null,
+        "orden": 3,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Juan Domingo Perón e Italia",
+        "lat": null,
+        "lng": null,
+        "orden": 4,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Juan Domingo Perón y Bolivia",
+        "lat": null,
+        "lng": null,
+        "orden": 5,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Estación Zeballos",
+        "lat": null,
+        "lng": null,
+        "orden": 6,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Instituto de Formación Docente N° 54",
+        "lat": null,
+        "lng": null,
+        "orden": 7,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Perón y Castro Barros",
+        "lat": null,
+        "lng": null,
+        "orden": 8,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Perón y Granaderos de San Martín",
+        "lat": null,
+        "lng": null,
+        "orden": 9,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Perón y Sucre",
+        "lat": null,
+        "lng": null,
+        "orden": 10,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Perón y Beruti",
+        "lat": null,
+        "lng": null,
+        "orden": 11,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Juan Domingo Perón y Céspedes",
+        "lat": null,
+        "lng": null,
+        "orden": 12,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Juan Domingo Perón y José Arenales",
+        "lat": null,
+        "lng": null,
+        "orden": 13,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Juan Domingo Perón y Bogotá",
+        "lat": null,
+        "lng": null,
+        "orden": 14,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Juan Domingo Perón y Avenida Calchaquí",
+        "lat": null,
+        "lng": null,
+        "orden": 15,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y La Meca",
+        "lat": null,
+        "lng": null,
+        "orden": 16,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y San José",
+        "lat": null,
+        "lng": null,
+        "orden": 17,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y Avenida Bosques",
+        "lat": null,
+        "lng": null,
+        "orden": 18,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y D'Annunzio",
+        "lat": null,
+        "lng": null,
+        "orden": 19,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y Luján (Puente Bosques)",
+        "lat": null,
+        "lng": null,
+        "orden": 20,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y La Esmeralda",
+        "lat": null,
+        "lng": null,
+        "orden": 21,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida Calchaquí y Juan Azurduy",
+        "lat": null,
+        "lng": null,
+        "orden": 22,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Rotonda de Alpargatas",
+        "lat": null,
+        "lng": null,
+        "orden": 23,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino Parque Centenario y Calle 417",
+        "lat": null,
+        "lng": null,
+        "orden": 24,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino Parque Centenario y Calle 423",
+        "lat": null,
+        "lng": null,
+        "orden": 25,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Camino Parque Centenario",
+        "lat": null,
+        "lng": null,
+        "orden": 26,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Parque Iraola",
+        "lat": null,
+        "lng": null,
+        "orden": 27,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano",
+        "lat": null,
+        "lng": null,
+        "orden": 28,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 403",
+        "lat": null,
+        "lng": null,
+        "orden": 29,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 405",
+        "lat": null,
+        "lng": null,
+        "orden": 30,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 408",
+        "lat": null,
+        "lng": null,
+        "orden": 31,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 411",
+        "lat": null,
+        "lng": null,
+        "orden": 32,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 415",
+        "lat": null,
+        "lng": null,
+        "orden": 33,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 419",
+        "lat": null,
+        "lng": null,
+        "orden": 34,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 426",
+        "lat": null,
+        "lng": null,
+        "orden": 35,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 446",
+        "lat": null,
+        "lng": null,
+        "orden": 36,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 450",
+        "lat": null,
+        "lng": null,
+        "orden": 37,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 454",
+        "lat": null,
+        "lng": null,
+        "orden": 38,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 458",
+        "lat": null,
+        "lng": null,
+        "orden": 39,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 462",
+        "lat": null,
+        "lng": null,
+        "orden": 40,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 467",
+        "lat": null,
+        "lng": null,
+        "orden": 41,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 473",
+        "lat": null,
+        "lng": null,
+        "orden": 42,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 474",
+        "lat": null,
+        "lng": null,
+        "orden": 43,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 476",
+        "lat": null,
+        "lng": null,
+        "orden": 44,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 481",
+        "lat": null,
+        "lng": null,
+        "orden": 45,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 485",
+        "lat": null,
+        "lng": null,
+        "orden": 46,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 489",
+        "lat": null,
+        "lng": null,
+        "orden": 47,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 493",
+        "lat": null,
+        "lng": null,
+        "orden": 48,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 495",
+        "lat": null,
+        "lng": null,
+        "orden": 49,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "República de los Niños",
+        "lat": null,
+        "lng": null,
+        "orden": 50,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 505",
+        "lat": null,
+        "lng": null,
+        "orden": 51,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Avenida 508",
+        "lat": null,
+        "lng": null,
+        "orden": 52,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Calle 511 y Camino General Belgrano",
+        "lat": null,
+        "lng": null,
+        "orden": 53,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Calle 514 y Camino General Belgrano",
+        "lat": null,
+        "lng": null,
+        "orden": 54,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Carrefour / Sodimac",
+        "lat": null,
+        "lng": null,
+        "orden": 55,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Camino General Belgrano y Calle 517",
+        "lat": null,
+        "lng": null,
+        "orden": 56,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida 13 y Calle 527",
+        "lat": null,
+        "lng": null,
+        "orden": 57,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida 13 y Avenida 32",
+        "lat": null,
+        "lng": null,
+        "orden": 58,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida 13 y Calle 36",
+        "lat": null,
+        "lng": null,
+        "orden": 59,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Plaza Belgrano",
+        "lat": null,
+        "lng": null,
+        "orden": 60,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida 13 y Calle 42",
+        "lat": null,
+        "lng": null,
+        "orden": 61,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Plaza Juan José Paso y Avenida 13",
+        "lat": null,
+        "lng": null,
+        "orden": 62,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Avenida 44 654",
+        "lat": null,
+        "lng": null,
+        "orden": 63,
+        "fuente": "Moovit · referencia no oficial"
+      },
+      {
+        "id": null,
+        "name": "Calle 4 455",
+        "lat": null,
+        "lng": null,
+        "orden": 64,
+        "fuente": "Moovit · referencia no oficial"
       }
     ]
-  }
+  },
+  "fuenteParadas": "Moovit · listado de referencia consultado el 17-12-2026; sin identificadores oficiales ni coordenadas individuales",
+  "notaParadas": "Los nombres de paradas son una referencia de recorrido. No habilitan consulta de arribos en tiempo real."
 }
