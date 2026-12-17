@@ -110,8 +110,22 @@ const dataCache={};
 async function loadData(file){if(!dataCache[file])dataCache[file]=fetch("./"+file).then(r=>{if(!r.ok)throw Error(file+" no disponible");return r.json()}).catch(err=>{delete dataCache[file];throw err});return dataCache[file];}
 const favoritesKey="viaje-en-bondi-favorites-v2";let favorites=[];try{const saved=localStorage.getItem(favoritesKey);const parsed=saved?JSON.parse(saved):[];favorites=Array.isArray(parsed)?parsed:[];}catch(storageError){console.warn("No se pudieron recuperar favoritos guardados",storageError);favorites=[];}let activeLine=null,activeRamal="",direction="ida",route=null,map=null,routeLayer=null,stopMarkers=[],selectedStop=null,userMarker=null,locationRequested=false;
 const homeIda=document.getElementById("homeIda"),homeVuelta=document.getElementById("homeVuelta");
-function setHomeDirection(d){direction=d;homeIda.classList.toggle("active",d==="ida");homeVuelta.classList.toggle("active",d==="vuelta");$("homeStatus").textContent=d==="ida"?"Destino seleccionado: Plaza Moreno · Ida. Elegí una línea y un ramal.":"Destino seleccionado: regreso · Vuelta. Elegí una línea y un ramal.";if($("directions").children.length){const btn=[...$("directions").querySelectorAll("button")].find(b=>b.textContent.toLowerCase().includes(d));if(btn)btn.click();}}
-homeIda.addEventListener("click",()=>setHomeDirection("ida"));homeVuelta.addEventListener("click",()=>setHomeDirection("vuelta"));setHomeDirection("ida");
+function setHomeDirection(d){
+ direction=d;
+ if(homeIda)homeIda.classList.toggle("active",d==="ida");
+ if(homeVuelta)homeVuelta.classList.toggle("active",d==="vuelta");
+ const status=$("homeStatus");
+ if(status)status.textContent=d==="ida"?"Destino seleccionado: Plaza Moreno · Ida. Elegí una línea y un ramal.":"Destino seleccionado: regreso · Vuelta. Elegí una línea y un ramal.";
+ const directionBox=$("directions");
+ if(directionBox&&directionBox.children.length){
+  const btn=[...directionBox.querySelectorAll("button")].find(b=>b.textContent.toLowerCase().includes(d));
+  if(btn)btn.click();
+ }
+}
+if(homeIda)homeIda.addEventListener("click",()=>setHomeDirection("ida"));
+if(homeVuelta)homeVuelta.addEventListener("click",()=>setHomeDirection("vuelta"));
+direction="ida";
+if(homeIda&&homeVuelta)setHomeDirection("ida");
 
 const lineMeta=catalog.lineas||[];
 function saveFavs(){localStorage.setItem(favoritesKey,JSON.stringify(favorites));renderFavorites()}
