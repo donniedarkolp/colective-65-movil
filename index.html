@@ -177,7 +177,25 @@ async function loadRoute(){
   setTimeout(()=>map.invalidateSize(),150);
  }catch(error){console.error("Error al cargar recorrido",error);info.textContent="No se pudo mostrar el mapa: "+error.message;}
 }
-async function loadStopArrivals(stop){const box=$("arrivalResult");if(!box)return;if(activeLine.id!=="oeste"||activeRamal!=="65"){box.textContent="La consulta en tiempo real para esta línea y ramal todavía no está habilitada. No se mostrarán tiempos estimados.";return;}try{const url="https://colectivo-65-la-plata-zarekuriel-5104.vercel.app/api/arribos?stopId="+encodeURIComponent(stop.id);const response=await fetch(url,{cache:"no-store"});const data=await response.json();if(!response.ok)throw Error(data.error||"Servicio no disponible");const rows=Array.isArray(data)?data:(data.arribos||data.data||data.resultados||[]);if(!rows.length){box.textContent="El servicio oficial no informó arribos para esta parada en este momento.";return;}box.innerHTML="<b>Próximos colectivos</b>"+rows.slice(0,5).map(x=>'<div class="empty">'+esc(x.linea||x.descripcion||x.bandera||"Oeste 65")+" · "+esc(x.tiempoRestanteArribo||x.tiempo||x.arribo||"Arribo informado")+"</div>").join("");}catch(err){box.textContent="No se pudo consultar el arribo en tiempo real: "+err.message;}}
+async function loadStopArrivals(stop){
+ const box=$("arrivalResult");if(!box)return;
+ if(!stop?.id){box.textContent="Esta parada todavía no tiene un identificador oficial para consultar arribos.";return;}
+ box.textContent="Consultando arribos oficiales en tiempo real…";
+ try{
+  const url="/api/arribos?idParada="+encodeURIComponent(stop.id);
+  const response=await fetch(url,{cache:"no-store",headers:{Accept:"application/json"}});
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||"Servicio de arribos no disponible");
+  const rows=Array.isArray(data)?data:(data.arribos||data.data||data.resultados||data.result||[]);
+  if(!Array.isArray(rows)||!rows.length){
+   box.textContent=data.mensaje||"El servicio oficial no informó arribos para esta parada en este momento.";
+   return;
+  }
+  box.innerHTML="<b>Próximos colectivos · datos oficiales</b>"+rows.slice(0,5).map(x=>'<div class="empty">'+esc(x.linea||x.descripcion||x.bandera||"Línea "+activeLine.nombre)+" · "+esc(x.tiempoRestanteArribo||x.tiempo||x.arribo||x.horario||"Arribo informado")+"</div>").join("");
+ }catch(err){
+  box.textContent="No se pudo consultar el arribo oficial en tiempo real: "+err.message;
+ }
+}
 function selectStop(i){const s=route.stops[i];selectedStop=i;$("stopCard").hidden=false;$("schedulePanel").hidden=false;$("scheduleContent").innerHTML='<div class="empty" id="arrivalResult">Consultando arribos oficiales para la parada '+esc(s.id)+'…</div>';$("stopCard").innerHTML='<div class="stophead"><div><small class="empty">Parada seleccionada</small><br><strong>'+esc(s.name)+'</strong><div class="empty">'+esc(s.id)+' · '+(direction==="ida"?"Ida":"Vuelta")+'</div></div><button id="saveStop" class="save">★ Agregar</button></div><div class="tools"><button class="tool" id="myLocation">Mi ubicación</button><span class="tool">Arribos en tiempo real no disponibles en esta vista</span></div>';
  const key=[activeLine.id,activeRamal,direction,s.id].join("|");const btn=$("saveStop");if(favorites.some(f=>f.key===key)){btn.textContent="★ Guardado";btn.classList.add("saved")}btn.onclick=()=>{if(!favorites.some(f=>f.key===key)){favorites.push({key,lineId:activeLine.id,lineName:activeLine.nombre,ramal:activeRamal,direction,index:i,stopId:s.id,stopName:s.name});saveFavs();btn.textContent="★ Guardado";btn.classList.add("saved")}};
  $("myLocation").onclick=()=>requestOneLocation();
