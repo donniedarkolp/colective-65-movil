@@ -76,24 +76,22 @@ h2{font-size:19px;font-weight:750;color:#dce7f7;letter-spacing:-.015em}
 @media(max-width:380px){.legacy-choice{font-size:10px;padding:9px 5px}.legacy-choice>span:first-child{font-size:19px}}
 </style></head><body><main>
 <header class="brand"><div class="logo">🚌</div><div><h1>Viaje en Bondi</h1><p>La Plata · Líneas, recorridos y paradas</p></div></header>
-<section class="legacy-home">
-<h2>¿Hacia dónde vas?</h2>
-<div class="legacy-directions">
-<button id="homeIda" class="legacy-choice ida"><span>🏛️</span><span>IR A PLAZA MORENO<small>Próximo colectivo · Ida</small></span></button>
-<button id="homeVuelta" class="legacy-choice vuelta"><span>⌂</span><span>VOLVER A CASA<small>Próximo colectivo · Vuelta</small></span></button>
-</div>
-<div class="legacy-status" id="homeStatus">Elegí una línea y un ramal para consultar el recorrido.</div>
-<div class="legacy-next" id="homeNext">
-<div class="legacy-next-head">Próximos arribos <span>●</span></div>
-<div class="legacy-next-placeholder">Los horarios y arribos se mostrarán cuando estén disponibles para la línea y parada seleccionadas. No se muestran datos simulados.</div>
-</div>
+<section class="search-section">
+<label for="search" style="display:block;font-size:13px;font-weight:700;margin:0 0 8px">Buscá tu línea o parada</label>
+<div class="searchbar" style="position:relative;display:flex;align-items:center;gap:10px"><span class="glass">⌕</span><input id="search" type="search" placeholder="Ej.: 65, 414, Plaza Moreno, LP…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results"><button id="clearSearch" type="button" aria-label="Limpiar búsqueda" hidden>×</button><div id="results" class="results" hidden></div></div>
 </section>
-<section class="explore-panel">
-<div class="explore-heading"><div><h2>Explorar líneas y recorridos</h2><p>Elegí tu línea, ramal y sentido</p></div><span>⌄</span></div>
-<div class="selectors"><div class="selector-field"><label for="lineSelect">Línea</label><select id="lineSelect" class="searchbar"><option value="">Elegí una línea…</option><option value="oeste">Oeste</option><option value="215">215</option><option value="225">225</option><option value="414">414</option><option value="508">508</option><option value="561">561</option><option value="universitaria">Universitaria</option></select></div><div class="selector-field"><label for="ramalSelect">Ramal</label><select id="ramalSelect" class="searchbar" disabled><option value="">Elegí primero una línea</option></select></div></div><div id="quickFavs" class="choices"></div></section>
-<section class="panel"><h3>★ Tus paradas favoritas</h3><div id="favorites" class="favlist"><div class="empty">Todavía no guardaste paradas. Buscá una línea, elegí una parada y tocá la estrella.</div></div></section>
-
-</section><section id="routePanel" class="panel" hidden><h3 id="routeTitle">Recorrido</h3><div id="ramales" class="ramales"></div><div id="directions" class="directions"></div><div class="mapwrap"><div id="map" class="map"></div></div><p id="mapInfo" class="mapnote"></p><div id="stopCard" class="stopcard" hidden></div><section id="schedulePanel" class="stopcard" hidden><h3>Horarios y próximos arribos</h3><div id="scheduleContent" class="empty">Seleccioná una parada en el mapa para consultar los horarios.</div></section></section>
+<section class="panel" style="margin-top:20px">
+<h2>¿Hacia dónde vas?</h2>
+<div id="favorites" class="favlist"><div class="empty">Todavía no guardaste paradas. Buscá una línea, elegí una parada y tocá la estrella.</div></div>
+<div style="margin-top:12px"><button id="showFavorites" class="chip" type="button">★ Ver todas las favoritas</button> <span id="favoriteCount" class="empty">0 guardadas</span></div>
+</section>
+<section class="panel">
+<h2>Elegí una línea</h2>
+<div id="lineGrid" class="linegrid"></div>
+</section>
+<div style="display:none" aria-hidden="true"><select id="lineSelect"><option value="">Elegí una línea…</option></select><select id="ramalSelect" disabled><option value="">Elegí un ramal…</option></select></div>
+<div id="quickFavs" hidden></div><div id="ramales" class="ramales" hidden></div><div id="directions" class="directions" hidden></div>
+<section id="routePanel" class="panel" hidden><h3 id="routeTitle">Recorrido</h3><div id="ramales" class="ramales"></div><div id="directions" class="directions"></div><div class="mapwrap"><div id="map" class="map"></div></div><p id="mapInfo" class="mapnote"></p><div id="stopCard" class="stopcard" hidden></div><section id="schedulePanel" class="stopcard" hidden><h3>Horarios y próximos arribos</h3><div id="scheduleContent" class="empty">Seleccioná una parada en el mapa para consultar los horarios.</div></section></section>
 <div class="notice">Vista previa de diseño en GitHub. Los mapas y paradas se muestran con los datos locales disponibles. Los arribos en tiempo real y la posición del colectivo requieren el servicio de Vercel; esta vista no simula esos datos. La ubicación del dispositivo solo se consulta si tocás «Mi ubicación» y se solicita una única vez.</div>
 </main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 (async()=>{
@@ -126,9 +124,30 @@ function renderFavorites(){
  quick.querySelectorAll("[data-openfav]").forEach(b=>b.onclick=()=>openFavorite(b.dataset.openfav));
 }
 function renderLines(){ $("lineSelect").innerHTML='<option value="">Elegí una línea…</option>'+lineMeta.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nombre)+'</option>').join("");}
+function renderLineCards(){
+ const box=$("lineGrid");if(!box)return;
+ box.innerHTML=lineMeta.map(l=>'<button class="line" type="button" data-line="'+esc(l.id)+'"><strong>'+esc(l.nombre)+'</strong><small>'+esc(l.ramales.length+' ramales publicados')+'</small></button>').join("");
+ box.querySelectorAll("[data-line]").forEach(b=>b.onclick=()=>{selectLine(b.dataset.line);$("ramales").scrollIntoView({behavior:"smooth",block:"nearest"});});
+}
 $("lineSelect").addEventListener("change",e=>{if(e.target.value)selectLine(e.target.value);else{$("ramalSelect").innerHTML='<option value="">Elegí primero una línea</option>';$("ramalSelect").disabled=true;$("routePanel").hidden=true;}});
 $("ramalSelect").addEventListener("change",e=>{if(!e.target.value)return;activeRamal=e.target.value;direction=(activeLine.id==="414"&&/Vuelta/i.test(activeRamal))?"vuelta":"ida";setupDirections();$("routePanel").hidden=false;loadRoute();$("routePanel").scrollIntoView({behavior:"smooth",block:"start"});});
-function selectLine(id){activeLine=lineMeta.find(x=>x.id===id);activeRamal="";direction="ida";$("ramalSelect").disabled=false;$("ramalSelect").innerHTML='<option value="">Elegí un ramal…</option>'+(activeLine.ramales||[]).map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join("");$("ramalSelect").value="";$("routePanel").hidden=true;$("routeTitle").textContent="Línea "+activeLine.nombre;$("ramales").hidden=true;$("mapInfo").textContent="Elegí un ramal para cargar su recorrido.";}
+function selectLine(id){
+ activeLine=lineMeta.find(x=>x.id===id);if(!activeLine)return;
+ activeRamal="";direction="ida";$("lineSelect").value=id;
+ $("ramalSelect").disabled=false;
+ $("ramalSelect").innerHTML='<option value="">Elegí un ramal…</option>'+(activeLine.ramales||[]).map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join("");
+ $("ramales").hidden=false;
+ $("ramales").innerHTML='<div style="width:100%;font-weight:700;margin:8px 0 2px">Línea '+esc(activeLine.nombre)+' · Elegí un ramal</div>'+(activeLine.ramales||[]).map((r,i)=>'<button class="chip" type="button" data-ramal="'+i+'">'+esc(r)+'</button>').join("");
+ $("ramales").querySelectorAll("[data-ramal]").forEach(b=>b.onclick=()=>selectRamal(activeLine.ramales[+b.dataset.ramal]));
+ $("lineGrid").querySelectorAll(".line").forEach(b=>b.classList.toggle("active",b.dataset.line===id));
+ $("routePanel").hidden=true;
+}
+function selectRamal(r){
+ activeRamal=r;$("ramalSelect").value=r;
+ direction=(activeLine.id==="414"&&/Vuelta/i.test(r))?"vuelta":"ida";
+ setupDirections();$("routePanel").hidden=false;loadRoute();
+ $("routePanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
 function setupDirections(){$("directions").innerHTML='<button class="chip active" data-dir="ida">Ida</button><button class="chip" data-dir="vuelta">Vuelta</button>';$("directions").querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{direction=b.dataset.dir;$("directions").querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));loadRoute()});}
 function getStaticRoute(){
  if(activeLine.id==="oeste"&&activeRamal==="65"){const x=r65[direction];return {title:"Oeste 65 · Ramal 65",points:x.puntos.map(p=>[+p.latitud,+p.longitud]),stops:x.paradas.map(p=>({id:p.identificador,name:p.descripcion||p.identificador,lat:+p.latitudParada,lng:+p.longitudParada}))};}
@@ -218,7 +237,16 @@ function search(){
 }
 function closeDropdown(){ $("results").hidden=true;$("search").setAttribute("aria-expanded","false"); }
 
-renderFavorites();renderLines();window.__viajeMainReady=true;
+renderFavorites();renderLines();renderLineCards();
+$("search").addEventListener("input",()=>{$("clearSearch").hidden=!$("search").value;search();});
+$("search").addEventListener("focus",()=>{if($("search").value)search();});
+$("clearSearch").addEventListener("click",()=>{$("search").value="";$("clearSearch").hidden=true;closeDropdown();$("search").focus();});
+document.addEventListener("click",e=>{if(!e.target.closest(".search-section"))closeDropdown();});
+$("showFavorites").addEventListener("click",()=>{$("favorites").scrollIntoView({behavior:"smooth",block:"center"});});
+const savedCount=()=>{$("favoriteCount").textContent=favorites.length+" guardadas";};
+const renderFavoritesBase=renderFavorites;
+renderFavorites=function(){renderFavoritesBase();savedCount();};
+renderFavorites();window.__viajeMainReady=true;
 })();
 </script>
 <script>
