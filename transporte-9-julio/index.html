@@ -447,11 +447,24 @@ const marker=L.marker(positions[i],{icon:pinIcon(i,activeDirection)}).addTo(map)
 });
 const bounds=L.latLngBounds(pathPositions.concat(positions));if(userLatLng)bounds.extend(userLatLng);map.fitBounds(bounds.pad(.08),{maxZoom:15});if(userLatLng)showUserLocationOnMap();setTimeout(()=>map.invalidateSize(),100);if(focusIndex!==null&&names[focusIndex])selectStop(focusIndex)
 }
-function select(line,button){document.querySelectorAll(".line").forEach(x=>x.classList.remove("active"));button.classList.add("active");const ramales=line.ramales||[];detail.innerHTML="<div class='route-picker-head'><strong>"+esc(line.nombre)+"</strong><span>"+ramales.length+" ramales</span></div>"+(ramales.length?'<label class="ramal-label" for="ramalSelect">Seleccioná un ramal</label><select id="ramalSelect" class="ramal-select"><option value="">Elegir ramal…</option>'+ramales.map((x,i)=>'<option value="'+i+'">'+esc(x)+'</option>').join("")+'</select>':"<p class='muted'>Los ramales y recorridos detallados se incorporarán cuando estén verificados.</p>");
+function select(line,button){
+document.querySelectorAll(".line").forEach(x=>x.classList.remove("active"));button.classList.add("active");
+const ramales=line.ramales||[];
+detail.innerHTML="<div class='route-picker-head'><strong>"+esc(line.nombre)+"</strong><span>"+ramales.length+" ramales</span></div>"+(ramales.length?'<label class="ramal-label" for="ramalSelect">Seleccioná un ramal</label><select id="ramalSelect" class="ramal-select"><option value="">Elegir ramal…</option>'+ramales.map((x,i)=>'<option value="'+i+'">'+esc(x)+'</option>').join("")+'</select>':"<p class='muted'>Los ramales y recorridos detallados se incorporarán cuando estén verificados.</p>");
 const ramalSelect=document.getElementById("ramalSelect");
-if(ramalSelect)ramalSelect.addEventListener("change",async()=>{
+if(!ramalSelect)return;
+ramalSelect.addEventListener("change",async()=>{
 const selectedRamal=ramales[Number(ramalSelect.value)];if(!selectedRamal)return;
-const b={textContent:selectedRamal};)
+if(["oeste","561","508","215","225","universitaria","414"].includes(line.id)){
+try{
+activeLineId=line.id;activeLineName=line.nombre;activeRamal=selectedRamal;
+await loadStopData(activeLineId,activeRamal);
+activeDirection="ida";renderMap();
+}catch(e){detail.insertAdjacentHTML("beforeend",'<p class="muted">No se pudo cargar el trazado oficial de la línea '+esc(line.nombre)+': '+esc(e.message)+'. No se mostrará un recorrido aproximado.</p>')}
+}else{
+detail.innerHTML="<strong>"+esc(line.nombre)+" · "+esc(selectedRamal)+"</strong><p class='muted'>El mapa de este ramal se incorporará cuando tengamos sus paradas y trazado.</p><a href='"+official+"' target='_blank' rel='noreferrer'>Consultar recorrido oficial</a>";
+}
+});
 }
 root.querySelectorAll("[data-line-id]").forEach(b=>{const line=data.lineas.find(x=>x.id===b.dataset.lineId)||{id:b.dataset.lineId,nombre:b.querySelector("strong").textContent,ramales:[],estado:"Detalle pendiente de incorporar"};b.addEventListener("click",()=>select(line,b))});
 setupSearch();renderQuickFavorites();if(favorites.length){await openFavorite(favorites[0].key,false)}else{showUserLocationOnMap();document.getElementById("detail").innerHTML="<strong>Tu mapa empieza con un favorito</strong><p class=\"muted\">Guardá una parada como favorita y la próxima vez aparecerá aquí automáticamente.</p>"}
