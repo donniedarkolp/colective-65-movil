@@ -143,7 +143,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <script>
 (async()=>{
 const detail=document.getElementById("detail"),official="https://www.nuevedejuliosat.com.ar/recorridos.php",apiBase=location.hostname.endsWith(".github.io")?"https://viajemos-en-bondi.vercel.app":"";
-let data;try{const r=await fetch("./lineas.json",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);data=await r.json();if(!data||!Array.isArray(data.lineas))throw Error("Formato de catálogo inválido")}catch(e){console.warn("Se usa catálogo de respaldo:",e);data={lineas:[{id:"oeste",nombre:"Oeste",ramales:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],estado:"recorridos publicados"},{id:"215",nombre:"215",ramales:[],estado:"línea publicada; ramales a validar"},{id:"225",nombre:"225",ramales:["225","variante Haras del Sur"],estado:"recorridos publicados"},{id:"414",nombre:"414",ramales:[],estado:"línea publicada; ramales a validar"},{id:"508",nombre:"508",ramales:["Punto a Punto"],estado:"servicio semirrápido; detalle a validar"},{id:"561",nombre:"561",ramales:["Punto a Punto"],estado:"servicio semirrápido"},{id:"universitaria",nombre:"Universitaria",ramales:[],estado:"recorrido oficial pendiente de confirmar"}]}}
+const fallbackCatalog={"fuente":"https://www.nuevedejuliosat.com.ar/recorridos.php","actualizado":"2026-12-13","lineas":[{"id":"oeste","nombre":"Oeste","ramales":["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],"estado":"recorridos publicados"},{"id":"215","nombre":"215","ramales":["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"],"estado":"ramales y paradas oficiales recuperados desde Cuándo Llega"},{"id":"225","nombre":"225","ramales":["Gómez","Haras del Sur","C. Roca · Haras del Sur"],"estado":"recorridos oficiales y variantes recuperados desde Cuándo Llega"},{"id":"414","nombre":"414","ramales":["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"],"estado":"Trazados oficiales recuperados desde Cuándo Llega; 66 paradas de ida y 65 de vuelta con coordenadas válidas."},{"id":"508","nombre":"508","ramales":["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],"estado":"recorridos oficiales y paradas geolocalizadas desde Cuándo Llega"},{"id":"561","nombre":"561","ramales":["Punto a Punto"],"estado":"servicio semirrápido; detalle a validar"},{"id":"universitaria","nombre":"Universitaria","ramales":["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"],"estado":"3 trazados oficiales recuperados de Cuándo Llega: ida a Humanidades y dos regresos"}]};
+let data=fallbackCatalog;
+try{
+ const response=await Promise.race([
+  fetch("/lineas.json",{cache:"no-store"}),
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error("Tiempo de espera agotado al cargar el catálogo")),5000))
+ ]);
+ if(!response.ok)throw Error("HTTP "+response.status);
+ const remote=await response.json();
+ if(!remote||!Array.isArray(remote.lineas)||!remote.lineas.length)throw Error("Catálogo remoto vacío o inválido");
+ data=remote;
+}catch(error){console.warn("Se usa el catálogo integrado para no bloquear los selectores:",error)}
+
 let stopData=null,route65=null,map=null,markers=[],selectedStopMarker=null,activeDirection="ida",selectedStop=null,activeLineId="oeste",activeLineName="Oeste",activeRamal="65",favorites=readFavs(),arrivalsTimer=null,arrivalRequestToken=0;
 function readFavs(){try{return JSON.parse(localStorage.getItem("t9j-favorites")||"[]")}catch(e){return []}}
 function saveFavs(){localStorage.setItem("t9j-favorites",JSON.stringify(favorites));renderQuickFavorites()}
