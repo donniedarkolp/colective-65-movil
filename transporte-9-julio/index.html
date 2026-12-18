@@ -187,36 +187,52 @@ let stopData=null,route65=null,map=null,markers=[],selectedStopMarker=null,activ
 function readFavs(){try{return JSON.parse(localStorage.getItem("t9j-favorites")||"[]")}catch(e){return []}}
 function saveFavs(){localStorage.setItem("t9j-favorites",JSON.stringify(favorites));renderQuickFavorites()}
 async function getRecorridos(codigoLinea){
-const key="t9j-recorridos-"+codigoLinea;
+const code=String(codigoLinea),key="t9j-recorridos-"+code,refreshKey="t9j-recorridos-refresh-"+code;
 let cached=null;
 try{cached=JSON.parse(localStorage.getItem(key)||"null")}catch(e){}
-try{
-const response=await fetch(apiBase+"/api/recorridos?codigoLinea="+encodeURIComponent(codigoLinea),{cache:"no-store"});
-const payload=await response.json();
-if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos");
-if(Array.isArray(payload.recorridos)){
+const validRoutes=value=>value&&Array.isArray(value.recorridos)&&value.recorridos.length>0;
+const saveRoutes=payload=>{
+if(!validRoutes(payload))return;
 try{localStorage.setItem(key,JSON.stringify({at:Date.now(),recorridos:payload.recorridos}))}catch(e){}
-return payload;
+};
+const refreshInBackground=()=>{
+let last=0;try{last=Number(localStorage.getItem(refreshKey)||0)}catch(e){}
+if(Date.now()-last<5*60*1000)return;
+try{localStorage.setItem(refreshKey,String(Date.now()))}catch(e){}
+fetch(apiBase+"/api/recorridos?codigoLinea="+encodeURIComponent(code),{cache:"no-store"})
+.then(response=>response.json().then(payload=>({response,payload})))
+.then(({response,payload})=>{
+if(!response.ok||!validRoutes(payload))throw Error(payload.error||"Respuesta de recorridos no válida");
+saveRoutes(payload);
+})
+.catch(error=>console.warn("No se pudo actualizar en segundo plano el recorrido "+code,error));
+};
+// Primero se usa la copia del navegador: nunca se espera a la red para abrir un recorrido ya conocido.
+if(validRoutes(cached)){
+refreshInBackground();
+return {recorridos:cached.recorridos,fuente:"Copia local del navegador",cache:true,cacheAge:Date.now()-(cached.at||0)};
 }
-throw Error(payload.diagnostico||"La respuesta no contiene recorridos");
-}catch(error){
-if(cached&&Array.isArray(cached.recorridos)){
-console.warn("Se usan recorridos guardados por indisponibilidad temporal del proveedor",codigoLinea,error);
-return {recorridos:cached.recorridos,fuente:"Copia local",cache:true,cacheAge:Date.now()-(cached.at||0)};
-}
+// Si todavía no existe copia del navegador, se utiliza el respaldo estático incluido en el proyecto.
 try{
-const fallbackResponse=await fetch("./recorridos-respaldo.json",{cache:"no-store"});
+const fallbackResponse=await fetch("./recorridos-respaldo.json",{cache:"force-cache"});
 if(fallbackResponse.ok){
 const backup=await fallbackResponse.json();
-const routes=backup&&backup.recorridos&&backup.recorridos[String(codigoLinea)];
+const routes=backup&&backup.recorridos&&backup.recorridos[code];
 if(Array.isArray(routes)&&routes.length){
-console.warn("Se usa respaldo local de recorridos",codigoLinea,error);
-return {recorridos:routes,fuente:"Respaldo local verificado",cache:true,fallback:true};
+const localPayload={recorridos:routes,fuente:"Respaldo local verificado",cache:true,fallback:true};
+saveRoutes(localPayload);
+refreshInBackground();
+return localPayload;
 }
 }
-}catch(fallbackError){console.warn("No se pudo leer el respaldo local",codigoLinea,fallbackError)}
-throw error;
-}
+}catch(fallbackError){console.warn("No se pudo leer el respaldo local",code,fallbackError)}
+// Solo las líneas sin copia local verificada deben esperar la consulta inicial al proveedor.
+const response=await fetch(apiBase+"/api/recorridos?codigoLinea="+encodeURIComponent(code),{cache:"no-store"});
+const payload=await response.json();
+if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos");
+if(!validRoutes(payload))throw Error(payload.diagnostico||"La respuesta no contiene recorridos");
+saveRoutes(payload);
+return payload;
 }
 async function loadStopData(lineId,ramal){
 if(lineId==="oeste"){
