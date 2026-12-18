@@ -27,7 +27,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (async()=>{
-const root=document.getElementById("lines"),detail=document.getElementById("detail"),official="https://www.nuevedejuliosat.com.ar/recorridos.php";
+const root=document.getElementById("lines"),detail=document.getElementById("detail"),official="https://www.nuevedejuliosat.com.ar/recorridos.php",apiBase=location.hostname.endsWith(".github.io")?"https://viajemos-en-bondi.vercel.app":"";
 let data;try{const r=await fetch("./lineas.json",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);data=await r.json();if(!data||!Array.isArray(data.lineas))throw Error("Formato de catálogo inválido")}catch(e){console.warn("Se usa catálogo de respaldo:",e);data={lineas:[{id:"oeste",nombre:"Oeste",ramales:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],estado:"recorridos publicados"},{id:"215",nombre:"215",ramales:[],estado:"línea publicada; ramales a validar"},{id:"225",nombre:"225",ramales:["225","variante Haras del Sur"],estado:"recorridos publicados"},{id:"414",nombre:"414",ramales:[],estado:"línea publicada; ramales a validar"},{id:"508",nombre:"508",ramales:["Punto a Punto"],estado:"servicio semirrápido; detalle a validar"},{id:"561",nombre:"561",ramales:["Punto a Punto"],estado:"servicio semirrápido"},{id:"universitaria",nombre:"Universitaria",ramales:[],estado:"recorrido oficial pendiente de confirmar"}]}}
 let stopData=null,route65=null,map=null,markers=[],activeDirection="ida",selectedStop=null,activeLineId="oeste",activeLineName="Oeste",activeRamal="65",favorites=readFavs(),arrivalsTimer=null,arrivalRequestToken=0;
 function readFavs(){try{return JSON.parse(localStorage.getItem("t9j-favorites")||"[]")}catch(e){return []}}
@@ -37,7 +37,7 @@ const key="t9j-recorridos-"+codigoLinea;
 let cached=null;
 try{cached=JSON.parse(localStorage.getItem(key)||"null")}catch(e){}
 try{
-const response=await fetch("/api/recorridos?codigoLinea="+encodeURIComponent(codigoLinea),{cache:"no-store"});
+const response=await fetch(apiBase+"/api/recorridos?codigoLinea="+encodeURIComponent(codigoLinea),{cache:"no-store"});
 const payload=await response.json();
 if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorridos");
 if(Array.isArray(payload.recorridos)){
@@ -291,7 +291,7 @@ if(!stop||!/^LP\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p cla
 const request=++arrivalRequestToken;box.innerHTML='<p class="muted">Consultando arribos en tiempo real…</p>';
 try{
 const codigoLinea=is414?"148":(is561?"146":(is508?"147":(isUni?"144":"141")));
-const r=await fetch("/api/arribos?idParada="+encodeURIComponent(stop.identificador)+"&codigoLinea="+codigoLinea,{cache:"no-store"}),raw=await r.text();let data;try{data=JSON.parse(raw)}catch(e){throw Error("Respuesta no válida del servicio")}
+const r=await fetch(apiBase+"/api/arribos?idParada="+encodeURIComponent(stop.identificador)+"&codigoLinea="+codigoLinea,{cache:"no-store"}),raw=await r.text();let data;try{data=JSON.parse(raw)}catch(e){throw Error("Respuesta no válida del servicio")}
 if(!r.ok){const error=new Error(data.error||"Error "+r.status);error.status=r.status;throw error;}
 if(request!==arrivalRequestToken)return;
 const arrivals=(Array.isArray(data.arribos)?data.arribos:[]).filter(a=>is561?(Number(a.codigoLinea)===146||String(a.descripcionBandera||"").startsWith("561_")):is508?(Number(a.codigoLinea)===147||String(a.descripcionBandera||"").startsWith("508_")):isOeste?(Number(a.codigoLinea)===141&&String(a.descripcionCortaBandera||"").trim().startsWith(String(activeRamal).match(/^\d+/)?.[0]||"__")):isProvincial?(Number(a.codigoLinea)===141&&String(a.descripcionCortaBandera||a.descripcionBandera||"").trim().startsWith(activeLineId)):isUni?(Number(a.codigoLinea)===144||String(a.descripcionBandera||"").startsWith("UNI_")):is414?(Number(a.codigoLinea)===148||String(a.descripcionBandera||"").startsWith("414_")):String(a.descripcionBandera||"").startsWith("65_"));
