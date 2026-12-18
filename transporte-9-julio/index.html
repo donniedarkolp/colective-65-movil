@@ -57,26 +57,46 @@ async function loadStopData(lineId,ramal){
 if(lineId==="oeste"){
 if(String(ramal).trim()!=="65"){
 const payload=await getRecorridos("141");
-const prefix=String(ramal).trim()+"_";
-const candidates=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith(prefix));
-const directionOf=route=>{
-const code=String(route.puntos&&route.puntos[0]&&route.puntos[0].abreviaturaBanderaSMP||"").trim().toUpperCase();
-return /(?:^|[\s_])I$/.test(code)?"ida":/(?:^|[\s_])V$/.test(code)?"vuelta":null;
+const routePairs={
+"10":{ida:["10_OLMOS","10_I"],vuelta:["10_LP-P ITALIA-1 Y 57","10_V"]},
+"11":{ida:["11_ETCHEVERRY","11 I"],vuelta:["11_LP-P MOR-1 Y 57","11_V"]},
+"14":{ida:["14_ABASTO","14_I"],vuelta:["14_LP-P MOR-1 Y 57","14_V"]},
+"15":{ida:["15_ABASTO","15_I"],vuelta:["15_LA PLATA","15_V"]},
+"16":{ida:["16_SANTA ANA","16_I"],vuelta:["16_P ITALIA-LA PLATA","16_V"]},
+"16 variante Plaza Moreno":{ida:["16_P MOR-SANTA ANA",".16 I"],vuelta:["16_P MORENO-LA PLATA","16._V"]},
+"16 variante 167 y 521":{ida:["16_P MOR-167 Y 521","16.,_I"],vuelta:["16_167Y521-P MORENO","16.,_V"]},
+"17":{ida:["17_ROMERO","17_I"],vuelta:["17_LA PLATA","17_V"]},
+"18":{ida:["18_ROMERO","18_I"],vuelta:["18_HTAL DE NINOS","18_V"]},
+"19":{ida:["19_HERNANDEZ","19_I"],vuelta:["19_HTAL SAN MARTIN","19_V"]},
+"22":{ida:["22_HERNANDEZ","22_I"],vuelta:["22_LA PLATA","22_V"]},
+"23":{ida:["23_HERNANDEZ","23 I"],vuelta:["23_LA PLATA","23 V"]},
+"24":{ida:["24_HERNANDEZ","24 I"],vuelta:["24_LA PLATA","24 V"]},
+"26":{ida:["26_HERNADNEZ","26_I"],vuelta:["26_LA PLATA","26_V"]},
+"26 variante Av.38 a Av.155":{ida:["26_155 Y 38-B MALVINAS","26A155P_I"],vuelta:["26_155 Y 38-LA PLATA","26A155_V"]},
+"27":{ida:["27_EL RETIRO","27_I"],vuelta:["27_LP-P MOR-40 Y 115","27_V"]},
+"61":{ida:["61_ABASTO","61_I"],vuelta:["61_HTAL SAN MARTIN","61_V"]},
+"62":{ida:["62_ETCHEVERRY","62_I"],vuelta:["62_HTAL SAN MARTIN","62_V"]},
+"81":{ida:["81_EL PELIGRO","81_I"],vuelta:["81_LA PLATA","81_V"]},
+"83":{ida:["83_ALUAR","83_I"],vuelta:["83_LA PLATA","83_V"]},
+"84":{ida:["84_COLONIA URQUIZA-ESC 49","84_I"],vuelta:["84_LA PLATA","84_V"]},
+"86":{ida:["86_EST CHICA-ESC AGRARIA","86_I"],vuelta:["86_LP-P MOR-40 Y 115","86._V"]}
 };
-const idaRecords=candidates.filter(x=>directionOf(x)==="ida");
-const vueltaRecords=candidates.filter(x=>directionOf(x)==="vuelta");
-if(idaRecords.length!==1||vueltaRecords.length!==1){
-const available=[...new Set(candidates.map(x=>x.abreviaturaBanderaSMP))];
-throw Error(available.length?"El ramal "+ramal+" tiene varias variantes oficiales y todavía no están diferenciadas en el selector.":"Cuándo Llega no publicó un par ida/vuelta verificable para el ramal "+ramal+".");
-}
+const pair=routePairs[String(ramal).trim()];
+if(!pair)throw Error("La variante "+ramal+" todavía no tiene un par ida/vuelta oficial verificado.");
+const findRoute=spec=>payload.recorridos.filter(route=>
+String(route.abreviaturaBanderaSMP||"").trim()===spec[0]&&
+String(route.puntos&&route.puntos[0]&&route.puntos[0].abreviaturaBanderaSMP||"").trim().toUpperCase()===spec[1].toUpperCase()
+);
+const idaRecords=findRoute(pair.ida),vueltaRecords=findRoute(pair.vuelta);
+if(idaRecords.length!==1||vueltaRecords.length!==1)throw Error("No se encontró un único recorrido oficial para ambos sentidos del ramal "+ramal+".");
 const normalize=(route,title)=>({
 titulo:title,
 puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
-paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||"").replace(/\\s+/g,""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>/^LP\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
+paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>/^LP\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
 });
 const ida=normalize(idaRecords[0],"Ramal "+ramal+" · ida");
 const vuelta=normalize(vueltaRecords[0],"Ramal "+ramal+" · vuelta");
-if(ida.puntos.length<2||vuelta.puntos.length<2||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido oficial del ramal "+ramal+" no tiene puntos o paradas suficientes");
+if(ida.puntos.length<2||vuelta.puntos.length<2||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido oficial del ramal "+ramal+" no tiene puntos o paradas suficientes.");
 stopData={tipo:"oficial",fuente:"Cuándo Llega · consulta en vivo",ida,vuelta};
 return stopData;
 }
