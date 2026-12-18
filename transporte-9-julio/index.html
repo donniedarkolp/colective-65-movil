@@ -89,11 +89,11 @@ String(route.puntos&&route.puntos[0]&&route.puntos[0].abreviaturaBanderaSMP||"")
 );
 const idaRecords=findRoute(pair.ida),vueltaRecords=findRoute(pair.vuelta);
 if(idaRecords.length!==1||vueltaRecords.length!==1)throw Error("No se encontró un único recorrido oficial para ambos sentidos del ramal "+ramal+".");
-const normalize=(route,title)=>({
-titulo:title,
-puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
-paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>/^LP\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
-});
+const normalize=(route,title)=>{
+const stops=(route.paradas||[]).map(p=>({id:String(p.identificador||""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>(String(ramal).trim()==="81"?/^L(?:P)?\d+$/:/^LP\d+$/).test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng));
+const uniqueStops=[...new Map(stops.map(p=>[p.id+"|"+p.lat+"|"+p.lng,p])).values()];
+return {titulo:title,puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),paradas:uniqueStops};
+};
 const ida=normalize(idaRecords[0],"Ramal "+ramal+" · ida");
 const vuelta=normalize(vueltaRecords[0],"Ramal "+ramal+" · vuelta");
 if(ida.puntos.length<2||vuelta.puntos.length<2||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido oficial del ramal "+ramal+" no tiene puntos o paradas suficientes.");
@@ -307,7 +307,7 @@ const routeStop=(is561||is508||isProvincial||isUni||is414||(isOeste&&!is65))?sto
 const stop=(is561||is508||isProvincial||isUni||is414||(isOeste&&!is65))?{identificador:routeStop&&routeStop.id}:route65&&route65[activeDirection]&&route65[activeDirection].paradas[index];
 const box=document.getElementById("arrivalResults");if(!box)return;
 const previousResults=box.innerHTML;
-if(!stop||!/^LP\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador válido para consultar arribos.</p>';return}
+if(!stop||!/^L(?:P)?\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador válido para consultar arribos.</p>';return}
 const request=++arrivalRequestToken;box.innerHTML='<p class="muted">Consultando arribos en tiempo real…</p>';
 try{
 const codigoLinea=is414?"148":(is561?"146":(is508?"147":(isUni?"144":"141")));
