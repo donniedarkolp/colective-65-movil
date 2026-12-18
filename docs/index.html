@@ -79,6 +79,27 @@ function normalizeOfficial(record,title){
 }
 async function loadOfficialRoute(){
  const id=activeLine.id,ramal=activeRamal;
+ if(id==="oeste"&&ramal!=="65"){
+  const payload=await getOfficialRecords("141");
+  const prefix=String(ramal).trim()+"_";
+  const candidates=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith(prefix));
+  const directionOf=record=>{
+   const code=String(record.puntos?.[0]?.abreviaturaBanderaSMP||"").trim().toUpperCase();
+   return /(?:^|[\\s_])I$/.test(code)?"ida":/(?:^|[\\s_])V$/.test(code)?"vuelta":null;
+  };
+  const idaRecords=candidates.filter(x=>directionOf(x)==="ida");
+  const vueltaRecords=candidates.filter(x=>directionOf(x)==="vuelta");
+  if(idaRecords.length!==1||vueltaRecords.length!==1){
+   const available=[...new Set(candidates.map(x=>x.abreviaturaBanderaSMP))];
+   throw Error(available.length
+    ?"El ramal "+ramal+" tiene varias variantes oficiales y todavía no están diferenciadas en el selector."
+    :"Cuándo Llega no publicó un par ida/vuelta verificable para el ramal "+ramal+".");
+  }
+  const selected=direction==="ida"?idaRecords[0]:vueltaRecords[0];
+  const normalized=normalizeOfficial(selected,"Oeste · Ramal "+ramal+" · "+(direction==="ida"?"Ida":"Vuelta"));
+  if(normalized.points.length<2||!normalized.stops.length)throw Error("El recorrido oficial del ramal "+ramal+" no tiene puntos o paradas geolocalizadas suficientes.");
+  return normalized;
+ }
  if(id==="215"||id==="225"){
   const payload=await getOfficialRecords("141");
   const defs=id==="215"?{
@@ -134,7 +155,7 @@ async function loadRoute(){
   if(activeLine.id==="oeste"&&activeRamal==="65"&&!r65)r65=await loadData("recorridos-65.json");
   if(activeLine.id==="414"&&!r414)r414=await loadData("recorrido-414.json");
   if(activeLine.id==="561"&&!r561)r561=await loadData("recorridos-561.json");
-  route=(["215","225","508","universitaria"].includes(activeLine.id))?await loadOfficialRoute():getStaticRoute();selectedStop=null;$("stopCard").hidden=true;$("schedulePanel").hidden=true;
+  route=(["215","225","508","universitaria"].includes(activeLine.id)||(activeLine.id==="oeste"&&activeRamal!=="65"))?await loadOfficialRoute():getStaticRoute();selectedStop=null;$("stopCard").hidden=true;$("schedulePanel").hidden=true;
   if(!route){info.textContent="El ramal "+activeRamal+" está en el catálogo, pero todavía no tiene su trazado y paradas incorporados. No se muestra un mapa aproximado.";if(routeLayer){routeLayer.remove();routeLayer=null;}return;}
   if(!Array.isArray(route.points)||!Array.isArray(route.stops)||!route.points.length)throw new Error("Los datos del recorrido están incompletos.");
   $("routeTitle").textContent=route.title+" · "+(direction==="ida"?"Ida":"Vuelta");
