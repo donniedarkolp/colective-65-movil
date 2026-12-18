@@ -139,6 +139,33 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <div class="notice">Los recorridos se muestran con datos oficiales cuando están disponibles. Las líneas pendientes de validación se identificarán como orientativas.</div>
 <p class="muted">Fuentes: <a href="https://www.nuevedejuliosat.com.ar/recorridos.php" target="_blank" rel="noreferrer">Nueve de Julio S.A.T.</a> · <a href="https://cuandollega.smartmovepro.net/nuevedejulio" target="_blank" rel="noreferrer">Cuándo Llega</a></p>
 </main>
+<script>
+/* Selector de ramales independiente de la carga del mapa y de las APIs */
+(function(){
+ const branches={"215":["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"],"225":["Gómez","Haras del Sur","C. Roca · Haras del Sur"],"414":["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"],"508":["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],"561":["Punto a Punto"],"oeste":["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],"universitaria":["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"]};
+ const line=document.getElementById("lineSelect");
+ const ramal=document.getElementById("ramalSelect");
+ if(!line||!ramal)return;
+ function updateBranches(){
+  const values=branches[String(line.value)]||[];
+  ramal.innerHTML="";
+  const first=document.createElement("option");
+  first.value="";
+  first.textContent=values.length?"Seleccioná ramal":(line.value?"Sin ramales disponibles":"Elegí primero una línea");
+  ramal.appendChild(first);
+  values.forEach(function(value){
+   const option=document.createElement("option");
+   option.value=String(value);
+   option.textContent=String(value);
+   ramal.appendChild(option);
+  });
+  ramal.disabled=!line.value||!values.length;
+ }
+ line.addEventListener("change",updateBranches);
+ line.addEventListener("input",updateBranches);
+ updateBranches();
+})();
+</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (async()=>{
