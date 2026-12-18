@@ -59,7 +59,7 @@ function selectLine(id){activeLine=lineMeta.find(x=>x.id===id);activeRamal="";di
 function setupDirections(){$("directions").innerHTML='<button class="chip active" data-dir="ida">Ida</button><button class="chip" data-dir="vuelta">Vuelta</button>';$("directions").querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{direction=b.dataset.dir;$("directions").querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));loadRoute()});}
 
 // Recuperación oficial de Cuándo Llega, con caché local para tolerar caídas del proveedor.
-const officialApi="https://viaje-en-bondi-dev-zarekuriel-5104.vercel.app/api/recorridos";
+const officialApi="/api/recorridos";
 async function getOfficialRecords(code){
  const key="viaje-en-bondi-recorridos-"+code;let cached=null;
  try{cached=JSON.parse(localStorage.getItem(key)||"null");}catch(e){}
