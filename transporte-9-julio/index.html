@@ -90,7 +90,7 @@ String(route.puntos&&route.puntos[0]&&route.puntos[0].abreviaturaBanderaSMP||"")
 const idaRecords=findRoute(pair.ida),vueltaRecords=findRoute(pair.vuelta);
 if(idaRecords.length!==1||vueltaRecords.length!==1)throw Error("No se encontró un único recorrido oficial para ambos sentidos del ramal "+ramal+".");
 const normalize=(route,title)=>{
-const stops=(route.paradas||[]).map(p=>({id:String(p.identificador||""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>(String(ramal).trim()==="81"?/^L(?:P)?\d+$/:/^LP\d+$/).test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng));
+const stops=(route.paradas||[]).map(p=>({id:String(p.identificador||"").trim(),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>p.id.length>0&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&p.lat>=-90&&p.lat<=90&&p.lng>=-180&&p.lng<=180);
 const uniqueStops=[...new Map(stops.map(p=>[p.id+"|"+p.lat+"|"+p.lng,p])).values()];
 return {titulo:title,puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),paradas:uniqueStops};
 };
