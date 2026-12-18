@@ -182,7 +182,7 @@ async function loadRoute(){
   if(!Array.isArray(route.points)||!Array.isArray(route.stops)||!route.points.length)throw new Error("Los datos del recorrido están incompletos.");
   $("routeTitle").textContent=route.title+" · "+(direction==="ida"?"Ida":"Vuelta");
   info.textContent=route.stops.length+" paradas disponibles · Trazado guardado del proyecto.";
-  if(!map){map=L.map("map",{scrollWheelZoom:false}).setView([-34.92,-57.96],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}
+  if(!map){map=L.map("map",{scrollWheelZoom:true}).setView([-34.92,-57.96],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}
   if(routeLayer)routeLayer.remove();routeLayer=L.featureGroup().addTo(map);stopMarkers=[];
   if(route.points.length>1)L.polyline(route.points,{color:"#f2b632",weight:5,opacity:.92}).addTo(routeLayer);
   route.stops.forEach((stop,i)=>{
@@ -297,7 +297,7 @@ renderFavorites();window.__viajeMainReady=true;
  if($("lineSelect").value!=="oeste"||$("ramalSelect").value!=="65"){info.textContent="Este ramal todavía no tiene el recorrido incorporado en esta vista.";return;}
  await loadLeaflet();const response=await fetch("./recorridos-65.json",{cache:"no-store"});if(!response.ok)throw Error("No se pudieron leer los datos del recorrido");const data=await response.json(),r=data.ida;if(!r||!r.puntos||!r.paradas)throw Error("Formato de recorrido inválido");
  $("routeTitle").textContent="Oeste 65 · Ramal 65 · Ida";const el=$("map");el.style.height="48vh";el.style.minHeight="310px";
- if(!map){map=L.map(el,{scrollWheelZoom:false}).setView([-34.92,-57.96],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}
+ if(!map){map=L.map(el,{scrollWheelZoom:true}).setView([-34.92,-57.96],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);}
  if(layer)layer.remove();layer=L.featureGroup().addTo(map);const pts=r.puntos.map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite));L.polyline(pts,{color:"#f2b632",weight:5}).addTo(layer);
  r.paradas.forEach(p=>{const lat=Number(p.latitudParada),lng=Number(p.longitudParada);if(Number.isFinite(lat)&&Number.isFinite(lng))L.marker([lat,lng]).addTo(layer).bindPopup((p.descripcion||p.identificador||"Parada")+"<br>"+(p.identificador||""));});
  if(layer.getLayers().length)map.fitBounds(layer.getBounds().pad(.08));setTimeout(()=>map.invalidateSize(),250);info.textContent=r.paradas.length+" paradas · Recorrido oficial cargado.";
