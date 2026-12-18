@@ -90,7 +90,7 @@ h2{font-size:19px;font-weight:750;color:#dce7f7;letter-spacing:-.015em}
 <div id="lineGrid" class="linegrid"></div>
 </section>
 <div style="display:none" aria-hidden="true"><select id="lineSelect"><option value="">Elegí una línea…</option></select><select id="ramalSelect" disabled><option value="">Elegí un ramal…</option></select></div>
-<div id="quickFavs" hidden></div><div id="ramales" class="ramales" hidden></div><div id="directions" class="directions" hidden></div>
+<div id="quickFavs" hidden></div>
 <section id="routePanel" class="panel" hidden><h3 id="routeTitle">Recorrido</h3><div id="ramales" class="ramales"></div><div id="directions" class="directions"></div><div class="mapwrap"><div id="map" class="map"></div></div><p id="mapInfo" class="mapnote"></p><div id="stopCard" class="stopcard" hidden></div><section id="schedulePanel" class="stopcard" hidden><h3>Horarios y próximos arribos</h3><div id="scheduleContent" class="empty">Seleccioná una parada en el mapa para consultar los horarios.</div></section></section>
 <div class="notice">Vista previa de diseño en GitHub. Los mapas y paradas se muestran con los datos locales disponibles. Los arribos en tiempo real y la posición del colectivo requieren el servicio de Vercel; esta vista no simula esos datos. La ubicación del dispositivo solo se consulta si tocás «Mi ubicación» y se solicita una única vez.</div>
 </main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
@@ -110,8 +110,8 @@ const dataCache={};
 async function loadData(file){if(!dataCache[file])dataCache[file]=fetch("./"+file).then(r=>{if(!r.ok)throw Error(file+" no disponible");return r.json()}).catch(err=>{delete dataCache[file];throw err});return dataCache[file];}
 const favoritesKey="viaje-en-bondi-favorites-v2";let favorites=[];try{const saved=localStorage.getItem(favoritesKey);const parsed=saved?JSON.parse(saved):[];favorites=Array.isArray(parsed)?parsed:[];}catch(storageError){console.warn("No se pudieron recuperar favoritos guardados",storageError);favorites=[];}let activeLine=null,activeRamal="",direction="ida",route=null,map=null,routeLayer=null,stopMarkers=[],selectedStop=null,userMarker=null,locationRequested=false;
 const homeIda=document.getElementById("homeIda"),homeVuelta=document.getElementById("homeVuelta");
-function setHomeDirection(d){direction=d;homeIda.classList.toggle("active",d==="ida");homeVuelta.classList.toggle("active",d==="vuelta");$("homeStatus").textContent=d==="ida"?"Destino seleccionado: Plaza Moreno · Ida. Elegí una línea y un ramal.":"Destino seleccionado: regreso · Vuelta. Elegí una línea y un ramal.";if($("directions").children.length){const btn=[...$("directions").querySelectorAll("button")].find(b=>b.textContent.toLowerCase().includes(d));if(btn)btn.click();}}
-homeIda.addEventListener("click",()=>setHomeDirection("ida"));homeVuelta.addEventListener("click",()=>setHomeDirection("vuelta"));setHomeDirection("ida");
+function setHomeDirection(d){direction=d;if(homeIda)homeIda.classList.toggle("active",d==="ida");if(homeVuelta)homeVuelta.classList.toggle("active",d==="vuelta");const status=$("homeStatus");if(status)status.textContent=d==="ida"?"Destino seleccionado: Plaza Moreno · Ida. Elegí una línea y un ramal.":"Destino seleccionado: regreso · Vuelta. Elegí una línea y un ramal.";const dirs=$("directions");if(dirs&&dirs.children.length){const btn=[...dirs.querySelectorAll("button")].find(b=>b.textContent.toLowerCase().includes(d));if(btn)btn.click();}}
+if(homeIda)homeIda.addEventListener("click",()=>setHomeDirection("ida"));if(homeVuelta)homeVuelta.addEventListener("click",()=>setHomeDirection("vuelta"));setHomeDirection("ida");
 
 const lineMeta=catalog.lineas||[];
 function saveFavs(){localStorage.setItem(favoritesKey,JSON.stringify(favorites));renderFavorites()}
