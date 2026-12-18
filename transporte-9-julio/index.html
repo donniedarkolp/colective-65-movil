@@ -117,7 +117,7 @@ if(!idaRecord||!vueltaRecord)throw Error("Cuándo Llega no publicó ambos sentid
 const normalize=(record,titulo)=>({
 titulo,
 puntos:(record.puntos||[]).map(point=>[Number(point.latitud),Number(point.longitud)]).filter(point=>point.every(Number.isFinite)),
-paradas:(record.paradas||[]).map(stop=>({id:String(stop.identificador||""),name:String(stop.descripcion||stop.identificador||"Parada"),lat:Number(stop.latitudParada),lng:Number(stop.longitudParada)})).filter(stop=>/^LP\\d+$/.test(stop.id)&&Number.isFinite(stop.lat)&&Number.isFinite(stop.lng))
+paradas:(record.paradas||[]).map(stop=>({id:String(stop.identificador||""),name:String(stop.descripcion||stop.identificador||"Parada"),lat:Number(stop.latitudParada),lng:Number(stop.longitudParada)})).filter(stop=>/^LP\d+$/.test(stop.id)&&Number.isFinite(stop.lat)&&Number.isFinite(stop.lng))
 });
 const ida=normalize(idaRecord,"Hacia Florencio Varela"),vuelta=normalize(vueltaRecord,"Hacia La Plata");
 if(ida.puntos.length<2||vuelta.puntos.length<2)throw Error("Faltan puntos del trazado oficial de la 414");
