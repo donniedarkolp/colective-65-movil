@@ -23,7 +23,6 @@
         "26 variante Av.38 a Av.155",
         "27",
         "61",
-        "61 variante El Peligro",
         "62",
         "65",
         "81",
@@ -60,8 +59,7 @@
       "id": "414",
       "nombre": "414",
       "ramales": [
-        "414 · Ida hacia Florencio Varela (LP1500)",
-        "414 · Vuelta hacia La Plata (LP8557)"
+        "414"
       ],
       "estado": "Trazados oficiales recuperados desde Cuándo Llega; 66 paradas de ida y 65 de vuelta con coordenadas válidas."
     },
