@@ -86,6 +86,30 @@ a{color:#a9d3ff}
 .pin.selected{background:#55a9ff;color:#071a2c}
 .map-fav{border-color:#789c42;background:#243627;color:#d7ff9b;border-radius:10px}
 .map-fav.saved{background:#334527;border-color:#9cc95d;color:#e5ffc0}
+/* Tarjetas de arribo y mapa: jerarquía aprobada */
+.arrival-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:0 0 14px;padding:16px;border:1px solid #3a526b;border-radius:19px;background:linear-gradient(145deg,#1b3150,#142238)}
+.arrival-hero .eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#b5c6d8;font-weight:700}
+.arrival-hero .arrival-time{font-size:clamp(34px,9vw,48px);font-weight:850;line-height:1.05;margin:7px 0 4px;letter-spacing:-1.5px}
+.arrival-hero .arrival-caption{font-size:13px;color:#b5c6d8}
+.bus-badge{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:#2461a9;border:2px solid #65b4ff;font-size:30px}
+.arrival-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+.arrival-meta>div{background:#0d1929;border-radius:13px;padding:10px 12px;min-width:0}
+.arrival-meta small{display:block;color:#9eafc2;font-size:11px;margin-bottom:4px}
+.arrival-meta strong{font-size:13px;overflow-wrap:anywhere}
+.map-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.map-actions button{min-height:43px;border:1px solid #52677e;border-radius:13px;background:#15263b;color:#f4f7fb;font:600 13px inherit}
+#upcomingArrivals{margin-top:16px;padding:16px;border:1px solid #2d405c;border-radius:21px;background:linear-gradient(155deg,#172238,#111b2d)}
+#upcomingArrivals h3{font-size:18px;line-height:1.25;margin:0 0 12px}
+#upcomingArrivals .arrival-item{background:#1c3452;border:0;border-radius:15px;padding:13px}
+#upcomingArrivals .arrival-item strong{font-size:25px;color:#f4f7fb}
+#upcomingArrivals .arrival-item span{display:block;font-size:11px;color:#b5c6d8;line-height:1.4}
+#upcomingArrivals .arrival-refresh{min-height:42px;margin-top:10px;padding:9px 14px;border:1px solid #52677e;border-radius:12px;background:transparent;color:#f4f7fb;font:600 13px inherit}
+.vehicle-live-icon{background:transparent;border:0}
+.vehicle-live-icon div{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#2362ad;border:3px solid white;box-shadow:0 3px 12px #0008;font-size:23px}
+.stop-selected-icon{background:transparent;border:0}
+.stop-selected-icon div{width:34px;height:40px;display:grid;place-items:center;background:#f4c542;color:#172238;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);font-weight:900;box-shadow:0 3px 10px #0007}
+.stop-selected-icon span{transform:rotate(45deg)}
+@media(max-width:380px){.arrival-hero{padding:13px}.arrival-meta>div{padding:9px}.arrival-meta strong{font-size:12px}}
 button,input{font-family:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -395,10 +419,10 @@ const is561=activeLineId==="561",is65=activeLineId==="oeste"&&String(activeRamal
 const is508=activeLineId==="508";
 const routeStop=(is561||is508||isProvincial||isUni||is414||(isOeste&&!is65))?stopData[activeDirection].paradas[index]:null;
 const stop=(is561||is508||isProvincial||isUni||is414||(isOeste&&!is65))?{identificador:routeStop&&routeStop.id}:route65&&route65[activeDirection]&&route65[activeDirection].paradas[index];
-const box=document.getElementById("arrivalResults");if(!box)return;
+const box=document.getElementById("upcomingArrivalResults"),hero=document.getElementById("arrivalSummary");if(!box||!hero)return;
 const previousResults=box.innerHTML;
-if(!stop||!/^L(?:P)?\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador válido para consultar arribos.</p>';return}
-const request=++arrivalRequestToken;box.innerHTML='<p class="muted">Consultando arribos en tiempo real…</p>';
+if(!stop||!/^L(?:P)?\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador válido para consultar arribos.</p>';hero.querySelector(".arrival-time").textContent="— min";hero.querySelector(".arrival-caption").textContent="Arribos no disponibles para esta parada";return}
+const request=++arrivalRequestToken;box.innerHTML='<p class="muted">Consultando próximos arribos…</p>';hero.querySelector(".arrival-time").textContent="…";hero.querySelector(".arrival-caption").textContent="Consultando tiempo estimado de llegada";
 try{
 const codigoLinea=is414?"148":(is561?"146":(is508?"147":(isUni?"144":"141")));
 const r=await fetch(apiBase+"/api/arribos?idParada="+encodeURIComponent(stop.identificador)+"&codigoLinea="+codigoLinea,{cache:"no-store"}),raw=await r.text();let data;try{data=JSON.parse(raw)}catch(e){throw Error("Respuesta no válida del servicio")}
@@ -408,10 +432,10 @@ const arrivals=(Array.isArray(data.arribos)?data.arribos:[]).filter(a=>is561?(Nu
 if(map&&window.L){
 if(window.liveVehicleLayer)window.liveVehicleLayer.clearLayers();else window.liveVehicleLayer=L.layerGroup().addTo(map);
 const liveBounds=[];if(markers[index])liveBounds.push(markers[index].getLatLng());if(userLatLng)liveBounds.push(userLatLng);
-arrivals.forEach(a=>{const lat=Number(a.latitud),lng=Number(a.longitud);if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat!==0&&lng!==0){liveBounds.push([lat,lng]);L.circleMarker([lat,lng],{radius:9,color:"#fff",weight:2,fillColor:"#f2b632",fillOpacity:1}).bindPopup('<strong>'+esc(activeLineName)+' '+esc(a.descripcionCortaBandera||"")+'</strong><br>'+esc(a.descripcionCartelBandera||a.descripcionBandera||"")+'<br>'+esc(formatArrival(a))).addTo(window.liveVehicleLayer)}});
+arrivals.forEach(a=>{const lat=Number(a.latitud),lng=Number(a.longitud);if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat!==0&&lng!==0){liveBounds.push([lat,lng]);L.marker([lat,lng],{icon:L.divIcon({className:"vehicle-live-icon",html:"<div>🚌</div>",iconSize:[42,42],iconAnchor:[21,21]})}).bindPopup('<strong>'+esc(activeLineName)+' '+esc(a.descripcionCortaBandera||"")+'</strong><br>'+esc(a.descripcionCartelBandera||a.descripcionBandera||"")+'<br>'+esc(formatArrival(a))).addTo(window.liveVehicleLayer)}});
 if(liveBounds.length>1)map.fitBounds(L.latLngBounds(liveBounds).pad(.22),{maxZoom:16});
 }
-box.innerHTML=arrivals.length?'<div class="arrival-list">'+arrivals.map((a,i)=>'<div class="arrival-item"><strong>'+esc(formatArrival(a))+'</strong><span>'+esc(a.descripcionCortaBandera||activeLineName)+' · '+esc(a.descripcionCartelBandera||a.descripcionBandera||"Destino no informado")+'</span><span>'+(a.esAdaptado?"♿ Adaptado":"")+(a.esLleno?" · Completo":"")+'</span></div>').join("")+'</div><p class="muted">Ubicaciones de vehículos visibles en el mapa cuando hay coordenadas. Actualizado '+new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})+(data.stale?" · copia temporal, no en vivo":data.cache?" · caché reciente":" · consulta en vivo")+(data.cacheAgeMs?" · antigüedad "+Math.round(data.cacheAgeMs/1000)+" s":"")+'</p>':'<p class="muted">Cuándo Llega no informa arribos del ramal '+esc(activeRamal)+' para esta parada en este momento.</p>';
+const updatedAt=new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});const first=arrivals[0];hero.querySelector(".arrival-time").textContent=first?esc(formatArrival(first)):"— min";hero.querySelector(".arrival-caption").textContent=first?"Tiempo aproximado de llegada":"No hay arribos informados para esta parada";document.getElementById("arrivalAccessibility").textContent=first?(first.esAdaptado?"Unidad adaptada":"Servicio regular"):"Sin información";document.getElementById("mapLocationStatus").textContent=markers[index]?"Parada seleccionada · "+esc(String(stop.identificador)):"Parada seleccionada";box.innerHTML=arrivals.length?'<div class="arrival-list">'+arrivals.slice(0,4).map((a,i)=>'<div class="arrival-item"><strong>'+esc(formatArrival(a))+'</strong><span>'+(i===0?"Siguiente colectivo":"Arribo posterior")+'</span><span>'+esc(a.descripcionCortaBandera||activeLineName)+' · '+esc(a.descripcionCartelBandera||a.descripcionBandera||"Destino no informado")+'</span></div>').join("")+'</div>':'<p class="muted">Cuándo Llega no informa arribos del ramal '+esc(activeRamal)+' para esta parada en este momento.</p>';document.getElementById("arrivalUpdated").textContent="Última consulta: "+updatedAt+(data.stale?" · copia temporal":data.cache?" · caché reciente":"");
 }catch(e){if(request===arrivalRequestToken){if(e.status===429&&arrivalsTimer){clearInterval(arrivalsTimer);arrivalsTimer=null;}const message=e.status===429?'<p class="muted">Cuándo Llega está limitando temporalmente las consultas. Se pausó la actualización automática para evitar más solicitudes; podés volver a intentar manualmente en un minuto.</p>':'<p class="muted">No se pudo actualizar ahora: '+esc(e.message)+'. Se conservan los últimos datos disponibles; podés reintentar.</p>';box.innerHTML=previousResults.includes("arrival-item")?previousResults+message:'<p class="muted">'+(e.status===429?message:'No se pudieron consultar los arribos: '+esc(e.message))+'</p>'}}
 }
 function selectStop(index){
@@ -420,9 +444,10 @@ const name=(is561||is508||isProvincial||isUni||is414||isOeste)?String(routeStop.
 const stop=is65&&route65[activeDirection].paradas[index];
 selectedStop=index;const key=makeKey(activeDirection,index),saved=favorites.some(x=>x.key===key),card=document.getElementById("stopCard");if(!card)return;
 const hasArrivals=(is65||is561||is508||isProvincial||isUni||is414||isOeste);
-card.innerHTML='<div class="stophead"><div><div class="muted">Parada '+(index+1)+' · '+(activeDirection==="ida"?"Sentido ida":"Sentido vuelta") + ((is561||is508||isProvincial||isUni||isOeste)&&routeStop.id?" · "+esc(routeStop.id):"") +'</div><h3 class="stopname">'+esc(name)+'</h3></div><button type="button" id="stopFavorite" class="star '+(saved?"saved":"")+'">'+(saved?"★ En favoritas":"☆ Agregar a favoritas")+'</button></div>'+(hasArrivals?'<div class="arrivals"><strong>Próximos arribos del '+(is561?"561":is508?"508":isProvincial?activeLineId:isUni?"Universitaria":is414?"414":isOeste?activeRamal:"65")+'</strong><div id="arrivalResults"><p class="muted">Consultando arribos en tiempo real…</p></div><button type="button" class="refresh" id="refreshArrivals">Actualizar arribos</button></div>':'<div class="arrivals"><strong>Próximos arribos</strong><p>La consulta de arribos todavía no está integrada para este recorrido.</p></div>');
+card.innerHTML='<div class="stophead"><div><div class="muted">Parada '+(index+1)+' · '+(activeDirection==="ida"?"Sentido ida":"Sentido vuelta") + ((is561||is508||isProvincial||isUni||isOeste)&&routeStop.id?" · "+esc(routeStop.id):"") +'</div><h3 class="stopname">'+esc(name)+'</h3></div><button type="button" id="stopFavorite" class="star '+(saved?"saved":"")+'">'+(saved?"★ En favoritas":"☆ Agregar a favoritas")+'</button></div>';
 document.getElementById("stopFavorite").addEventListener("click",()=>{toggleMapFavorite(index);selectStop(index)});
-if(hasArrivals){loadStopArrivals(index);if(arrivalsTimer)clearInterval(arrivalsTimer);arrivalsTimer=setInterval(()=>{if(selectedStop===index)loadStopArrivals(index)},30000);document.getElementById("refreshArrivals").addEventListener("click",()=>loadStopArrivals(index))}
+const refresh=document.getElementById("refreshUpcoming");if(refresh)refresh.disabled=!hasArrivals;
+if(hasArrivals){loadStopArrivals(index);if(arrivalsTimer)clearInterval(arrivalsTimer);arrivalsTimer=setInterval(()=>{if(selectedStop===index)loadStopArrivals(index)},30000);if(refresh)refresh.addEventListener("click",()=>loadStopArrivals(index))}
 if(map&&markers[index]){map.setView(markers[index].getLatLng(),Math.max(map.getZoom(),15));markers[index].openPopup()}
 }
 function popupHtml(index,name){const key=makeKey(activeDirection,index),saved=favorites.some(x=>x.key===key),real65=activeLineId==="oeste"&&String(activeRamal)==="65";return '<strong>Parada '+(index+1)+'</strong><br>'+esc(name)+'<br><small>'+(real65?"Coordenada del recorrido original":(activeLineId==="561"||activeLineId==="508"||activeLineId==="215"||activeLineId==="225"||activeLineId==="universitaria"||activeLineId==="414"||activeLineId==="oeste")?"Coordenada oficial de Cuándo Llega":"Ubicación aproximada")+'</small><br><button type="button" class="map-fav '+(saved?"saved":"")+'" data-stop="'+index+'">'+(saved?"★ Quitar de favoritas":"☆ Agregar a favoritas")+'</button>'}
@@ -431,7 +456,7 @@ function pinIcon(i,d){const key=makeKey(d,i),fav=favorites.some(x=>x.key===key),
 function renderMap(focusIndex=null){
 clearMap();if(arrivalsTimer){clearInterval(arrivalsTimer);arrivalsTimer=null}selectedStop=null;
 const isOeste=activeLineId==="oeste",is65=isOeste&&String(activeRamal)==="65",is561=activeLineId==="561",is508=activeLineId==="508",isProvincial=activeLineId==="215"||activeLineId==="225",isUni=activeLineId==="universitaria",is414=activeLineId==="414";
-detail.innerHTML='<strong>Línea '+esc(activeLineName)+' · Ramal '+esc(activeRamal)+'</strong><p class="muted" id="mapCount">Cargando paradas…</p><div class="mapwrap"><div id="routeMap" class="map"></div></div><p class="mapnote">'+(is65?"Trazado y coordenadas de las paradas tomados del proyecto original de Colectivo 65. Los arribos se consultan al seleccionar una parada. ":(is561||is508||isProvincial||isUni||is414||isOeste)?"Trazado, puntos y coordenadas oficiales recuperados desde Cuándo Llega. ":"Mapa orientativo: las posiciones no están validadas por la empresa.")+'</p><div id="stopCard" class="stopcard"><p class="muted">Tocá una parada en el mapa para ver sus datos y consultar arribos.</p></div>';
+detail.innerHTML='<strong>Línea '+esc(activeLineName)+' · Ramal '+esc(activeRamal)+'</strong><p class="muted" id="mapCount">Cargando paradas…</p><section id="arrivalSummary" class="arrival-hero"><div><div class="eyebrow">Colectivo · '+esc(activeLineName)+' · Ramal '+esc(activeRamal)+'</div><div class="arrival-time">— min</div><div class="arrival-caption">Seleccioná una parada para consultar arribos</div></div><div class="bus-badge">🚌</div><div class="arrival-meta"><div><small>Accesibilidad</small><strong id="arrivalAccessibility">Sin información</strong></div><div><small>Servicio</small><strong>'+esc(activeRamal)+'</strong></div></div></section><div class="mapwrap"><div id="routeMap" class="map"></div></div><p class="mapnote">'+(is65?"Trazado y coordenadas del recorrido original. Los arribos se consultan al seleccionar una parada. ":(is561||is508||isProvincial||isUni||is414||isOeste)?"Trazado, puntos y coordenadas oficiales recuperados desde Cuándo Llega. ":"Mapa orientativo: las posiciones no están validadas por la empresa.")+'</p><div id="mapLocationStatus" class="mapnote">Seleccioná una parada para ver su ubicación y los arribos disponibles.</div><div class="map-actions"><button type="button" id="myLocationButton">◎ Mi ubicación</button><button type="button" id="vehicleLocationButton">🚌 Ubicación bondi</button></div><div id="stopCard" class="stopcard"><p class="muted">Tocá una parada en el mapa para ver sus datos.</p></div><section id="upcomingArrivals"><h3>Próximos arribos</h3><div id="upcomingArrivalResults"><p class="muted">Seleccioná una parada para consultar los próximos colectivos.</p></div><p id="arrivalUpdated" class="muted"></p><button type="button" class="arrival-refresh" id="refreshUpcoming" disabled>↻ Actualizar arribos</button></section>
 
 const route=stopData[activeDirection];
 const names=(is561||is508||isProvincial||isUni||is414||isOeste)?route.paradas.map((p,i)=>String(p.id||p.name||("Parada "+(i+1)))):route.paradas;
@@ -480,6 +505,7 @@ document.getElementById("directionIda").addEventListener("click",()=>{if(!stopDa
 document.getElementById("directionVuelta").addEventListener("click",()=>{if(!stopData)return;activeDirection="vuelta";renderMap();updateDirectionControls()});
 
 fillLineOptions();
+document.addEventListener("click",event=>{if(event.target.closest("#myLocationButton")){if(userLatLng&&map)map.setView(userLatLng,16);else if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{userLatLng=[p.coords.latitude,p.coords.longitude];showUserLocationOnMap();map.setView(userLatLng,16)},()=>{}, {enableHighAccuracy:true,timeout:10000})}if(event.target.closest("#vehicleLocationButton")){if(window.liveVehicleLayer&&map&&window.liveVehicleLayer.getLayers().length){map.fitBounds(window.liveVehicleLayer.getBounds().pad(.3),{maxZoom:16})}else{const status=document.getElementById("mapLocationStatus");if(status)status.textContent="La ubicación GPS del colectivo aparecerá cuando Cuándo Llega informe coordenadas."}}});
 setupSearch();renderQuickFavorites();updateDirectionControls();if(favorites.length){const first=favorites[0],firstLine=first.lineId||(first.line==="561"?"561":"oeste");fillLineOptions(firstLine);fillRamalOptions(firstLine,first.ramal||"65");await openFavorite(first.key,false);updateDirectionControls()}else{showUserLocationOnMap();document.getElementById("detail").innerHTML="<strong>Tu mapa empieza con un favorito</strong><p class=\"muted\">Guardá una parada como favorita y la próxima vez aparecerá aquí automáticamente.</p>"}
 })();
 </script></body></html>
