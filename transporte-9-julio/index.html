@@ -374,19 +374,28 @@ stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega · consulta en vivo"};
 return stopData
 }
 if(lineId==="561"){
+let recorridos=[],fuente="Cuándo Llega · consulta en vivo";
+try{
 const payload=await getRecorridos("146");
-const recorridos=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith("561_"));
-const ida=recorridos.find(x=>String(x.abreviaturaBanderaSMP||"").includes("PARQUE INDUSTRIAL"));
-const vuelta=recorridos.find(x=>String(x.abreviaturaBanderaSMP||"").includes("LA PLATA"));
-if(!ida||!vuelta)throw Error("Cuándo Llega no devolvió ambos sentidos del recorrido 561");
+recorridos=Array.isArray(payload.recorridos)?payload.recorridos:[];
+}catch(error){
+console.warn("Cuándo Llega no respondió para la 561; se usa el trazado local verificado.",error);
+const local=await fetch("./recorridos-561.json",{cache:"no-store"});
+if(!local.ok)throw Error("No se pudo recuperar el recorrido local de la 561");
+recorridos=await local.json();
+fuente="Datos locales verificados · respaldo de Cuándo Llega";
+}
+const ida=recorridos.find(x=>String(x.abreviaturaBanderaSMP||"").startsWith("561_")&&String(x.abreviaturaBanderaSMP||"").includes("PARQUE INDUSTRIAL"));
+const vuelta=recorridos.find(x=>String(x.abreviaturaBanderaSMP||"").startsWith("561_")&&String(x.abreviaturaBanderaSMP||"").includes("LA PLATA"));
+if(!ida||!vuelta)throw Error("No se encontraron ambos sentidos del recorrido 561");
 const normalize=(route,title)=>({
 titulo:title,
-puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
-paradas:(route.paradas||[]).map(p=>({name:String(p.descripcion||p.identificador||"Parada"),id:String(p.identificador||""),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>p.id&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
+puntos:(route.puntos||[]).map(p=>Array.isArray(p)?[Number(p[0]),Number(p[1])]:[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
+paradas:(route.paradas||[]).map(p=>({name:String(p.descripcion||p.name||p.identificador||p.id||"Parada"),id:String(p.identificador||p.id||""),lat:Number(p.latitudParada??p.lat),lng:Number(p.longitudParada??p.lng)})).filter(p=>p.id&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
 });
 const a=normalize(ida,"Plaza Moreno → Parque Industrial"),v=normalize(vuelta,"Parque Industrial → La Plata");
-if(!a.puntos.length||!v.puntos.length||!a.paradas.length||!v.paradas.length)throw Error("Cuándo Llega no devolvió puntos o paradas geolocalizadas suficientes para el 561");
-stopData={tipo:"oficial",ida:a,vuelta:v,fuente:"Cuándo Llega · consulta en vivo"};
+if(a.puntos.length<2||v.puntos.length<2||!a.paradas.length||!v.paradas.length)throw Error("El recorrido 561 no contiene puntos o paradas geolocalizadas suficientes");
+stopData={tipo:"oficial",ida:a,vuelta:v,fuente};
 return stopData
 }
 throw Error("Todavía no hay datos para esta línea y ramal")
