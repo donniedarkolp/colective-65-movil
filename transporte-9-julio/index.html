@@ -327,7 +327,7 @@ const route=stopData[activeDirection];
 const names=(is561||is508||isProvincial||isUni||is414||isOeste)?route.paradas.map((p,i)=>String(p.id||p.name||("Parada "+(i+1)))):route.paradas;
 const positions=is65?route65[activeDirection].paradas.map(p=>[Number(p.latitudParada),Number(p.longitudParada)]):(is561||is508||isProvincial||isUni||is414||isOeste)?route.paradas.map(p=>[p.lat,p.lng]):coordsFor(activeDirection,names.length);
 document.getElementById("mapCount").textContent=names.length+(is65?" paradas con coordenadas del recorrido original":(is561||is508||isProvincial||isUni||is414||isOeste)?" paradas oficiales geolocalizadas":" paradas")+" · "+(activeDirection==="ida"?"Sentido ida":"Sentido vuelta");
-map=L.map("routeMap",{zoomControl:true,scrollWheelZoom:false});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+map=L.map("routeMap",{zoomControl:true,scrollWheelZoom:true});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
 let pathPositions=positions;
 if(is65){pathPositions=route65[activeDirection].puntos.map(p=>[Number(p.latitud),Number(p.longitud)]);L.polyline(pathPositions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.9}).addTo(map)}
 else if(is561||is508||isProvincial||isUni||is414||isOeste){pathPositions=route.puntos;L.polyline(pathPositions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.95}).addTo(map)}
