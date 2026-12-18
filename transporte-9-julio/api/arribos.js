@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   const stopId = String((req.query && req.query.idParada) || "").trim().toUpperCase();
   const codigoLinea = String((req.query && req.query.codigoLinea) || "").trim();
   const lineasPermitidas = new Set(["141", "144", "146", "147", "148"]);
-  if (!/^LP\d+$/.test(stopId)) return res.status(400).json({ error: "Identificador de parada inválido" });
+  if (!/^L(?:P)?\d+$/.test(stopId)) return res.status(400).json({ error: "Identificador de parada inválido" });
   if (!lineasPermitidas.has(codigoLinea)) return res.status(400).json({ error: "Código de línea inválido o faltante" });
 
   const cacheKey = codigoLinea + ":" + stopId;
