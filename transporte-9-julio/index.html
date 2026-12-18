@@ -204,6 +204,17 @@ if(cached&&Array.isArray(cached.recorridos)){
 console.warn("Se usan recorridos guardados por indisponibilidad temporal del proveedor",codigoLinea,error);
 return {recorridos:cached.recorridos,fuente:"Copia local",cache:true,cacheAge:Date.now()-(cached.at||0)};
 }
+try{
+const fallbackResponse=await fetch("./recorridos-respaldo.json",{cache:"no-store"});
+if(fallbackResponse.ok){
+const backup=await fallbackResponse.json();
+const routes=backup&&backup.recorridos&&backup.recorridos[String(codigoLinea)];
+if(Array.isArray(routes)&&routes.length){
+console.warn("Se usa respaldo local de recorridos",codigoLinea,error);
+return {recorridos:routes,fuente:"Respaldo local verificado",cache:true,fallback:true};
+}
+}
+}catch(fallbackError){console.warn("No se pudo leer el respaldo local",codigoLinea,fallbackError)}
 throw error;
 }
 }
