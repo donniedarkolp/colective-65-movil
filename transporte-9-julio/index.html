@@ -497,9 +497,20 @@ function fillLineOptions(selectedId=""){
 const lineSelect=document.getElementById("lineSelect");const lines=(data.lineas&&data.lineas.length)?data.lineas:[{"id":"oeste","nombre":"Oeste","ramales":["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],"estado":"recorridos publicados"},{"id":"215","nombre":"215","ramales":["A · El Pato","A · Aluar","B · El Pato","C · El Pato","D · El Pato","El Peligro"],"estado":"ramales y paradas oficiales recuperados desde Cuándo Llega"},{"id":"225","nombre":"225","ramales":["Gómez","Haras del Sur","C. Roca · Haras del Sur"],"estado":"recorridos oficiales y variantes recuperados desde Cuándo Llega"},{"id":"414","nombre":"414","ramales":["414 · Ida hacia Florencio Varela (LP1500)","414 · Vuelta hacia La Plata (LP8557)"],"estado":"Trazados oficiales recuperados desde Cuándo Llega; 66 paradas de ida y 65 de vuelta con coordenadas válidas."},{"id":"508","nombre":"508","ramales":["Punto a Punto · Ruta 2 KM 60","Punto a Punto · Olmos"],"estado":"recorridos oficiales y paradas geolocalizadas desde Cuándo Llega"},{"id":"561","nombre":"561","ramales":["Punto a Punto"],"estado":"servicio semirrápido; detalle a validar"},{"id":"universitaria","nombre":"Universitaria","ramales":["Humanidades · regreso por Diag. 79","Humanidades · regreso por 60"],"estado":"3 trazados oficiales recuperados de Cuándo Llega: ida a Humanidades y dos regresos"}];lineSelect.innerHTML='<option value="">Seleccioná línea</option>'+lines.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nombre)+'</option>').join("");lineSelect.value=selectedId;fillRamalOptions(selectedId);
 }
 function fillRamalOptions(lineId,selectedRamal=""){
-const ramalSelect=document.getElementById("ramalSelect"),line=(data.lineas||[]).find(x=>x.id===lineId),branches=line&&line.ramales||[];
-ramalSelect.innerHTML=branches.length?'<option value="">Seleccioná ramal</option>'+branches.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join(""):'<option value="">Sin ramales disponibles</option>';
-ramalSelect.disabled=!branches.length;ramalSelect.value=selectedRamal;
+const ramalSelect=document.getElementById("ramalSelect");
+const key=String(lineId||"").trim();
+const primary=(fallbackCatalog.lineas||[]).find(x=>String(x.id)===key);
+const secondary=(data.lineas||[]).find(x=>String(x.id)===key);
+const line=primary||secondary;
+const branches=Array.isArray(line&&line.ramales)?line.ramales:[];
+ramalSelect.replaceChildren();
+const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=branches.length?"Seleccioná ramal":"Sin ramales disponibles";ramalSelect.appendChild(placeholder);
+branches.forEach(branch=>{
+const option=document.createElement("option");option.value=String(branch);option.textContent=String(branch);ramalSelect.appendChild(option);
+});
+ramalSelect.disabled=false;
+if(selectedRamal&&branches.some(x=>String(x)===String(selectedRamal)))ramalSelect.value=String(selectedRamal);
+else ramalSelect.value="";
 }
 async function chooseRoute(lineId,ramal){
 const line=(data.lineas||[]).find(x=>x.id===lineId);if(!line||!ramal)return;
@@ -511,7 +522,9 @@ function select(line){
 document.getElementById("lineSelect").value=line.id;fillRamalOptions(line.id);
 if(line.ramales&&line.ramales.length){document.getElementById("ramalSelect").value=line.ramales[0];chooseRoute(line.id,line.ramales[0])}
 }
-document.getElementById("lineSelect").addEventListener("change",e=>{fillRamalOptions(e.target.value);stopData=null;updateDirectionControls()});
+const lineSelector=document.getElementById("lineSelect");
+lineSelector.addEventListener("change",e=>{fillRamalOptions(String(e.target.value));stopData=null;updateDirectionControls()});
+lineSelector.addEventListener("input",e=>{fillRamalOptions(String(e.target.value));stopData=null;updateDirectionControls()});
 document.getElementById("ramalSelect").addEventListener("change",e=>{if(e.target.value)chooseRoute(document.getElementById("lineSelect").value,e.target.value)});
 document.getElementById("directionIda").addEventListener("click",()=>{if(!stopData)return;activeDirection="ida";renderMap();updateDirectionControls()});
 document.getElementById("directionVuelta").addEventListener("click",()=>{if(!stopData)return;activeDirection="vuelta";renderMap();updateDirectionControls()});
