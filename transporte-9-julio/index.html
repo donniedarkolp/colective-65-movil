@@ -335,8 +335,9 @@ const f=favorites.find(x=>x.key===key);if(!f)return;
 try{
 activeLineId=f.lineId||(f.line==="561"?"561":"oeste");activeLineName=f.line||"Oeste";activeRamal=f.ramal||"65";
 await loadStopData(activeLineId,activeRamal);activeDirection=f.direction||"ida";
+fillLineOptions(activeLineId);fillRamalOptions(activeLineId,activeRamal);
 document.getElementById("searchResults").hidden=true;
-renderMap(f.index);if(shouldScroll)document.getElementById("detail").scrollIntoView({behavior:"smooth",block:"start"});
+renderMap(f.index);updateDirectionControls();if(shouldScroll)document.getElementById("detail").scrollIntoView({behavior:"smooth",block:"start"});
 }catch(e){document.getElementById("detail").innerHTML='<p class="muted">No se pudo abrir este favorito: '+esc(e.message)+'</p>'}
 }
 function setupSearch(){
