@@ -541,8 +541,13 @@ const ready=!!stopData;ida.disabled=!ready;vuelta.disabled=!ready;
 ida.textContent=ready?"Ida · "+stopData.ida.titulo:"Ida";vuelta.textContent=ready?"Vuelta · "+stopData.vuelta.titulo:"Vuelta";
 ida.classList.toggle("active",ready&&activeDirection==="ida");vuelta.classList.toggle("active",ready&&activeDirection==="vuelta");
 }
-function fillLineOptions(selectedId=""){
-const lineSelect=document.getElementById("lineSelect");const lines=(data.lineas&&data.lineas.length)?data.lineas:fallbackCatalog.lineas;lineSelect.innerHTML='<option value="">Seleccioná línea</option>'+lines.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nombre)+'</option>').join("");lineSelect.value=selectedId;fillRamalOptions(selectedId);
+function fillLineOptions(selectedId){
+const lineSelect=document.getElementById("lineSelect");
+const preservedId=selectedId!==undefined?String(selectedId):String(lineSelect.value||"");
+const lines=(data.lineas&&data.lineas.length)?data.lineas:fallbackCatalog.lineas;
+lineSelect.innerHTML='<option value="">Seleccioná línea</option>'+lines.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nombre)+'</option>').join("");
+lineSelect.value=preservedId;
+fillRamalOptions(lineSelect.value);
 }
 function fillRamalOptions(lineId,selectedRamal=""){
 const ramalSelect=document.getElementById("ramalSelect");
