@@ -378,8 +378,9 @@ let recorridos=[],fuente="Cuándo Llega · consulta en vivo";
 try{
 const payload=await getRecorridos("146");
 recorridos=Array.isArray(payload.recorridos)?payload.recorridos:[];
+if(!recorridos.some(x=>String(x.abreviaturaBanderaSMP||"").includes("PARQUE INDUSTRIAL"))||!recorridos.some(x=>String(x.abreviaturaBanderaSMP||"").includes("LA PLATA")))throw Error("La respuesta de Cuándo Llega no incluye ambos sentidos");
 }catch(error){
-console.warn("Cuándo Llega no respondió para la 561; se usa el trazado local verificado.",error);
+console.warn("Cuándo Llega no entregó ambos sentidos de la 561; se usa el trazado local verificado.",error);
 const local=await fetch("./recorridos-561.json",{cache:"no-store"});
 if(!local.ok)throw Error("No se pudo recuperar el recorrido local de la 561");
 recorridos=await local.json();
@@ -544,7 +545,7 @@ const placeholder=document.createElement("option");placeholder.value="";placehol
 branches.forEach(branch=>{
 const option=document.createElement("option");option.value=String(branch);option.textContent=String(branch);ramalSelect.appendChild(option);
 });
-ramalSelect.disabled=false;
+ramalSelect.disabled=!key||!branches.length;
 if(selectedRamal&&branches.some(x=>String(x)===String(selectedRamal)))ramalSelect.value=String(selectedRamal);
 else ramalSelect.value="";
 }
