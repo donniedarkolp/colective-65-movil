@@ -50,7 +50,17 @@ h2{font-size:15px;letter-spacing:-.2px;font-weight:750;margin:22px 0 11px;color:
 .tabs{display:flex;gap:7px;margin:13px 0;flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 7px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs .tab{flex:0 0 auto;white-space:nowrap}
-.mapwrap{margin:12px -5px 0}
+.mapwrap{margin:12px -5px 0}/* Presentación del mapa integrada en la tarjeta de recorrido */
+#detail:has(#routeMap){padding:18px;background:linear-gradient(155deg,#172a40,#101b2b);border:1px solid #3a526b;border-radius:24px;box-shadow:0 14px 34px #0004}
+#detail:has(#routeMap)>strong{display:block;font-size:18px;letter-spacing:-.25px;margin:1px 2px 12px;color:#f4f7fb}
+#detail:has(#routeMap) .mapwrap{margin:14px 0 0}
+#detail:has(#routeMap) .map{height:58svh;min-height:350px;max-height:620px;border:1px solid #52677e;border-radius:19px;background:#e8e9e2;box-shadow:0 8px 24px #0003}
+#detail:has(#routeMap) .mapnote{margin:11px 2px;color:#b7c6d6;font-size:12px;line-height:1.5}
+#detail:has(#routeMap) .stopcard{margin-top:14px;padding:15px;background:#0d1929;border:1px solid #344b64;border-radius:17px}
+#detail:has(#routeMap) .leaflet-control-zoom{border:1px solid #60758a;border-radius:10px;overflow:hidden;box-shadow:0 3px 12px #0003}
+#detail:has(#routeMap) .leaflet-control-zoom a{width:38px;height:38px;line-height:36px;font-size:22px}
+@media(max-width:420px){#detail:has(#routeMap){padding:15px;border-radius:21px}#detail:has(#routeMap) .map{height:55svh;min-height:330px;border-radius:16px}}
+
 .map{height:68svh;min-height:390px;max-height:720px;border:1px solid #344b61;border-radius:19px;background:#101923;box-shadow:0 12px 30px #0004}
 .mapnote{font-size:11px;color:#9fb0c1;margin:10px 3px;line-height:1.5}
 .stopcard{margin-top:13px;background:#111e2c;border:1px solid #344a60;border-radius:18px;padding:15px}
