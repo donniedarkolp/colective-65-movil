@@ -108,7 +108,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (async()=>{
-const root=document.getElementById("lines"),detail=document.getElementById("detail"),official="https://www.nuevedejuliosat.com.ar/recorridos.php",apiBase=location.hostname.endsWith(".github.io")?"https://viajemos-en-bondi.vercel.app":"";
+const detail=document.getElementById("detail"),official="https://www.nuevedejuliosat.com.ar/recorridos.php",apiBase=location.hostname.endsWith(".github.io")?"https://viajemos-en-bondi.vercel.app":"";
 let data;try{const r=await fetch("./lineas.json",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);data=await r.json();if(!data||!Array.isArray(data.lineas))throw Error("Formato de catálogo inválido")}catch(e){console.warn("Se usa catálogo de respaldo:",e);data={lineas:[{id:"oeste",nombre:"Oeste",ramales:["10","11","14","15","16","16 variante Plaza Moreno","16 variante 167 y 521","17","18","19","22","23","24","26","26 variante Av.38 a Av.155","27","61","61 variante El Peligro","62","65","81","83","84","86"],estado:"recorridos publicados"},{id:"215",nombre:"215",ramales:[],estado:"línea publicada; ramales a validar"},{id:"225",nombre:"225",ramales:["225","variante Haras del Sur"],estado:"recorridos publicados"},{id:"414",nombre:"414",ramales:[],estado:"línea publicada; ramales a validar"},{id:"508",nombre:"508",ramales:["Punto a Punto"],estado:"servicio semirrápido; detalle a validar"},{id:"561",nombre:"561",ramales:["Punto a Punto"],estado:"servicio semirrápido"},{id:"universitaria",nombre:"Universitaria",ramales:[],estado:"recorrido oficial pendiente de confirmar"}]}}
 let stopData=null,route65=null,map=null,markers=[],activeDirection="ida",selectedStop=null,activeLineId="oeste",activeLineName="Oeste",activeRamal="65",favorites=readFavs(),arrivalsTimer=null,arrivalRequestToken=0;
 function readFavs(){try{return JSON.parse(localStorage.getItem("t9j-favorites")||"[]")}catch(e){return []}}
@@ -468,7 +468,7 @@ document.getElementById("lineSelect").addEventListener("change",e=>{fillRamalOpt
 document.getElementById("ramalSelect").addEventListener("change",e=>{if(e.target.value)chooseRoute(document.getElementById("lineSelect").value,e.target.value)});
 document.getElementById("directionIda").addEventListener("click",()=>{if(!stopData)return;activeDirection="ida";renderMap();updateDirectionControls()});
 document.getElementById("directionVuelta").addEventListener("click",()=>{if(!stopData)return;activeDirection="vuelta";renderMap();updateDirectionControls()});
-root.querySelectorAll("[data-line-id]").forEach(b=>{const line=data.lineas.find(x=>x.id===b.dataset.lineId);if(line)b.addEventListener("click",()=>select(line))});
+
 fillLineOptions();
 setupSearch();renderQuickFavorites();updateDirectionControls();if(favorites.length){const first=favorites[0],firstLine=first.lineId||(first.line==="561"?"561":"oeste");fillLineOptions(firstLine);fillRamalOptions(firstLine,first.ramal||"65");await openFavorite(first.key,false);updateDirectionControls()}else{showUserLocationOnMap();document.getElementById("detail").innerHTML="<strong>Tu mapa empieza con un favorito</strong><p class=\"muted\">Guardá una parada como favorita y la próxima vez aparecerá aquí automáticamente.</p>"}
 })();
