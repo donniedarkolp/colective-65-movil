@@ -61,7 +61,7 @@ const prefix=String(ramal).trim()+"_";
 const candidates=payload.recorridos.filter(x=>String(x.abreviaturaBanderaSMP||"").startsWith(prefix));
 const directionOf=route=>{
 const code=String(route.puntos&&route.puntos[0]&&route.puntos[0].abreviaturaBanderaSMP||"").trim().toUpperCase();
-return /(?:^|[\\s_])I$/.test(code)?"ida":/(?:^|[\\s_])V$/.test(code)?"vuelta":null;
+return /(?:^|[\s_])I$/.test(code)?"ida":/(?:^|[\s_])V$/.test(code)?"vuelta":null;
 };
 const idaRecords=candidates.filter(x=>directionOf(x)==="ida");
 const vueltaRecords=candidates.filter(x=>directionOf(x)==="vuelta");
@@ -72,7 +72,7 @@ throw Error(available.length?"El ramal "+ramal+" tiene varias variantes oficiale
 const normalize=(route,title)=>({
 titulo:title,
 puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(p.longitud)]).filter(p=>p.every(Number.isFinite)),
-paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||"").replace(/\\s+/g,""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>/^LP\\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
+paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||"").replace(/\\s+/g,""),name:String(p.descripcion||p.identificador||"Parada"),lat:Number(p.latitudParada),lng:Number(p.longitudParada)})).filter(p=>/^LP\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
 });
 const ida=normalize(idaRecords[0],"Ramal "+ramal+" · ida");
 const vuelta=normalize(vueltaRecords[0],"Ramal "+ramal+" · vuelta");
