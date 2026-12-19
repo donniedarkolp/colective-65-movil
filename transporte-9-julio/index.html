@@ -572,7 +572,7 @@ if(is65){pathPositions=route65[activeDirection].puntos.map(p=>[Number(p.latitud)
 else if(is561||is508||isProvincial||isUni||is414||isOeste){pathPositions=route.puntos;L.polyline(pathPositions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.95}).addTo(map)}
 else{L.polyline(positions,{color:activeDirection==="ida"?"#e35a5a":"#4c91e8",weight:5,opacity:.85,dashArray:"8 7"}).addTo(map)}
 // Señalización explícita de los extremos del trazado oficial en el sentido seleccionado.
-if((is65||is561||is508||isProvincial||isUni||is414||isOeste)&&Array.isArray(pathPositions)&&pathPositions.length>=2){
+if(Array.isArray(pathPositions)&&pathPositions.length>=2){
  const endpoint=(position,label,kind)=>L.marker(position,{interactive:true,zIndexOffset:1200,icon:L.divIcon({className:"route-endpoint-icon "+kind,html:"<span>"+label+"</span>",iconSize:[74,30],iconAnchor:[37,15]})}).addTo(map).bindPopup(kind==="start"?"Inicio del recorrido":"Final del recorrido");
  endpoint(pathPositions[0],"INICIO","start");endpoint(pathPositions[pathPositions.length-1],"FINAL","end");
 }
