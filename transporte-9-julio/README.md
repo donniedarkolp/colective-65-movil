@@ -1,14 +1,21 @@
-# Transporte 9 de Julio
+# Viajemos en Bondi
 
-Aplicación independiente en desarrollo. No modifica la aplicación Colectivo 65 que permanece en la raíz del repositorio.
+Aplicación independiente para consultar líneas, ramales, recorridos, paradas, arribos y favoritos del transporte público de La Plata y alrededores.
 
-## Alcance inicial
-- Catálogo de líneas y ramales de Nueve de Julio.
-- Separación entre información oficial de recorridos y datos de llegada en tiempo real.
-- Interfaz móvil preparada para consultar líneas, paradas y favoritos.
+## Alcance
+- Catálogo de líneas y ramales.
+- Recorridos y paradas geolocalizadas.
+- Consulta de arribos en tiempo real mediante los endpoints propios de esta aplicación.
+- Favoritos locales con edición y eliminación.
+- Mapa interactivo con controles de zoom y ubicación.
 
-## Fuentes y estado de los datos
-- Recorridos publicados por Nueve de Julio S.A.T.: https://www.nuevedejuliosat.com.ar/recorridos.php
-- Consulta en tiempo real: https://cuandollega.smartmovepro.net/nuevedejulio
+## Estructura
+- `index.html`: interfaz de la aplicación.
+- `lineas.json` y archivos `recorrido*.json` / `recorridos*.json`: datos de líneas, ramales y trazados.
+- `api/arribos.js`: endpoint de consulta de arribos.
+- `api/recorridos.js`: endpoint de consulta de recorridos.
 
-Los recorridos detallados y los identificadores de paradas deben validarse antes de habilitar consultas de arribos. No se inventan horarios, posiciones ni datos de servicio.
+## Separación de proyectos
+Esta carpeta es la raíz de despliegue de **Viajemos en Bondi**. Los archivos de la raíz del repositorio y de `docs/` pertenecen a otros sitios/proyectos y no deben usarse como entrada de compilación de esta aplicación.
+
+Los datos de recorridos y paradas deben conservar su fuente y estado de validación. No se deben inventar horarios, posiciones ni datos de servicio.
