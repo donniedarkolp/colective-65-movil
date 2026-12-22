@@ -278,25 +278,23 @@ async function loadStopData(lineId,ramal){
 const cacheKey="t9j-stopdata-v1-"+String(lineId)+"-"+encodeURIComponent(String(ramal));
 let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey)||"null")}catch(e){}
 const cacheValid=cached&&validStopData(cached.data);
-if(cacheValid){
-const cachedData=cached.data,age=Date.now()-Number(cached.at||0);
-stopData=cachedData;
-if(age>=24*60*60*1000&&!stopDataRefreshes.has(cacheKey)){
-const previous=stopData;
-const refresh=loadStopDataFresh(lineId,ramal).then(fresh=>{
-const snapshot=fresh||stopData;
-if(validStopData(snapshot))try{localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),data:snapshot}))}catch(e){}
-}).catch(error=>console.warn("Se conserva la última copia válida del recorrido",lineId,ramal,error)).finally(()=>{
-stopData=previous;
-stopDataRefreshes.delete(cacheKey);
-});
-stopDataRefreshes.set(cacheKey,refresh);
+const cacheAge=cacheValid?Date.now()-Number(cached.at||0):Infinity;
+if(cacheValid&&cacheAge<24*60*60*1000){
+stopData=cached.data;
+return cached.data;
 }
-return cachedData;
-}
+try{
 const fresh=await loadStopDataFresh(lineId,ramal);
 if(validStopData(fresh))try{localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),data:fresh}))}catch(e){}
 return fresh;
+}catch(error){
+if(cacheValid){
+console.warn("Se conserva la última copia válida del recorrido",lineId,ramal,error);
+stopData=cached.data;
+return cached.data;
+}
+throw error;
+}
 }
 async function loadStopDataFresh(lineId,ramal){
 if(lineId==="oeste"){
