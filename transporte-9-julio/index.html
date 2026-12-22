@@ -185,11 +185,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @media(max-width:600px){.route-stop-core{width:12px;height:12px}.route-stop-marker.is-selected .route-stop-core{width:16px;height:16px}}
 
 /* Selectores de recorrido en una sola fila: línea, ramal y dirección. */
-.route-controls.in-arrival-hero .route-select-row{grid-template-columns:1fr 1fr 1.35fr;gap:7px;align-items:end}
+.route-controls.in-arrival-hero .route-select-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:end}
 .route-controls.in-arrival-hero .route-select-row label{min-width:0;font-size:11px}
 .route-controls.in-arrival-hero .route-select-row select{height:44px;margin-top:4px;padding:0 7px;font-size:12px;border-radius:11px}
 .route-controls.in-arrival-hero .direction-row{display:none}
-@media(max-width:360px){.route-controls.in-arrival-hero .route-select-row{grid-template-columns:1fr 1fr 1.2fr;gap:5px}.route-controls.in-arrival-hero .route-select-row select{padding:0 5px;font-size:11px}}
+@media(max-width:360px){.route-controls.in-arrival-hero .route-select-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.route-controls.in-arrival-hero .route-select-row select{padding:0 5px;font-size:11px}}
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">🚌</div><div><h1>Viajemos en Bondi</h1><p>La Plata · Líneas, recorridos y paradas</p></div></header>
