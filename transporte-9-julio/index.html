@@ -242,7 +242,7 @@ try{
  data=remote;
 }catch(error){console.warn("Se usa el catálogo integrado para no bloquear los selectores:",error)}
 
-let stopData=null,route65=null,map=null,markers=[],selectedStopMarker=null,activeDirection="ida",selectedStop=null,activeLineId="oeste",activeLineName="Oeste",activeRamal="65",favorites=readFavs(),arrivalsTimer=null,arrivalRequestToken=0;
+let stopData=null,route65=null,map=null,markers=[],selectedStopMarker=null,activeDirection="ida",selectedStop=null,activeLineId="oeste",activeLineName="Oeste",activeRamal="65",favorites=readFavs(),arrivalsTimer=null,arrivalRequestToken=0,routeLoadToken=0;
 function readFavs(){try{return JSON.parse(localStorage.getItem("t9j-favorites")||"[]")}catch(e){return []}}
 function saveFavs(){localStorage.setItem("t9j-favorites",JSON.stringify(favorites));renderQuickFavorites()}
 let routeBackupPromise=null;
@@ -273,14 +273,13 @@ if(!validRoutes(payload))throw Error(payload.diagnostico||"La respuesta no conti
 saveRoutes(payload);return payload;
 }
 const stopDataRefreshes=new Map();
-function validStopData(value){return value&&value.ida&&value.vuelta&&Array.isArray(value.ida.puntos)&&Array.isArray(value.vuelta.puntos)&&Array.isArray(value.ida.paradas)&&Array.isArray(value.vuelta.paradas)&&value.ida.puntos.length>1&&value.vuelta.puntos.length>1&&value.ida.paradas.length>0&&value.vuelta.paradas.length>0}
+function validStopData(value){const validPoint=p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(Number(p[0]))&&Number.isFinite(Number(p[1]))&&Math.abs(Number(p[0]))<=90&&Math.abs(Number(p[1]))<=180;const validStop=p=>p&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng))&&Math.abs(Number(p.lat))<=90&&Math.abs(Number(p.lng))<=180;const validDirection=d=>d&&Array.isArray(d.puntos)&&d.puntos.length>1&&d.puntos.every(validPoint)&&Array.isArray(d.paradas)&&d.paradas.length>0&&d.paradas.every(validStop);return !!(value&&validDirection(value.ida)&&validDirection(value.vuelta))}
 async function loadStopData(lineId,ramal){
 const cacheKey="t9j-stopdata-v1-"+String(lineId)+"-"+encodeURIComponent(String(ramal));
 let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey)||"null")}catch(e){}
 const cacheValid=cached&&validStopData(cached.data);
 const cacheAge=cacheValid?Date.now()-Number(cached.at||0):Infinity;
 if(cacheValid&&cacheAge<24*60*60*1000){
-stopData=cached.data;
 return cached.data;
 }
 try{
@@ -290,7 +289,6 @@ return fresh;
 }catch(error){
 if(cacheValid){
 console.warn("Se conserva la última copia válida del recorrido",lineId,ramal,error);
-stopData=cached.data;
 return cached.data;
 }
 throw error;
@@ -340,8 +338,7 @@ return {titulo:title,puntos:(route.puntos||[]).map(p=>[Number(p.latitud),Number(
 const ida=normalize(idaRecords[0],"Ramal "+ramal+" · ida");
 const vuelta=normalize(vueltaRecords[0],"Ramal "+ramal+" · vuelta");
 if(ida.puntos.length<2||vuelta.puntos.length<2||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido oficial del ramal "+ramal+" no tiene puntos o paradas suficientes.");
-stopData={tipo:"oficial",fuente:"Cuándo Llega · consulta en vivo",ida,vuelta};
-return stopData;
+return {tipo:"oficial",fuente:"Cuándo Llega · consulta en vivo",ida,vuelta};
 }
 const response=await fetch("./recorridos-65.json",{cache:"no-store"});
 if(!response.ok)throw Error("No se pudo cargar el recorrido original de Oeste 65");
@@ -357,13 +354,11 @@ lat:Number(p.latitudParada),
 lng:Number(p.longitudParada)
 })).filter(p=>/^LP\d+$/.test(p.id)&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))
 });
-route65=payload;
 const ida=normalize(payload.ida,"Hacia La Plata");
 const vuelta=normalize(payload.vuelta,"Hacia Nini / Mercado");
 if(ida.puntos.length<2||vuelta.puntos.length<2)throw Error("El recorrido original de Oeste 65 no contiene suficientes puntos");
 if(!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido original de Oeste 65 no contiene paradas geolocalizadas");
-stopData={tipo:"oficial",fuente:"Proyecto original Colectivo 65",ida,vuelta};
-return stopData
+return {tipo:"oficial",fuente:"Proyecto original Colectivo 65",ida,vuelta}
 }
 if(lineId==="414"){
 const payload=await getRecorridos("148");
@@ -385,8 +380,7 @@ paradas:(record.paradas||[]).map(stop=>({id:String(stop.identificador||""),name:
 const ida=normalize(idaRecord,"Hacia Florencio Varela"),vuelta=normalize(vueltaRecord,"Hacia La Plata");
 if(ida.puntos.length<2||vuelta.puntos.length<2)throw Error("Faltan puntos del trazado oficial de la 414");
 if(!ida.paradas.length||!vuelta.paradas.length)throw Error("Cuándo Llega no devolvió paradas geolocalizadas para ambos sentidos de la 414");
-stopData={tipo:"oficial",fuente:payload.fuente||"Cuándo Llega · consulta de recorridos",ida,vuelta};
-return stopData
+return {tipo:"oficial",fuente:payload.fuente||"Cuándo Llega · consulta de recorridos",ida,vuelta}
 }
 if(lineId==="508"){
 const payload=await getRecorridos("147");
@@ -407,8 +401,7 @@ const idaRecord=family.find(x=>directionOf(x)==="ida"),vueltaRecord=family.find(
 if(!idaRecord||!vueltaRecord)throw Error("Cuándo Llega no entregó los dos sentidos del ramal "+ramal);
 const ida=normalize(idaRecord,"ida"),vuelta=normalize(vueltaRecord,"vuelta");
 if(!ida.puntos.length||!vuelta.puntos.length||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido oficial de la 508 no contiene puntos o paradas geolocalizadas");
-stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega"};
-return stopData
+return {tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega"}
 }
 if(lineId==="215"||lineId==="225"){
 const payload=await getRecorridos("141");
@@ -442,8 +435,7 @@ paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||"").replace(/\s+
 const ida=normalize(idaRecord,lineId==="215"?"Hacia "+(ramal==="El Peligro"?"El Peligro":ramal.split("·").pop().trim()):"Hacia "+ramal);
 const vuelta=normalize(vueltaRecord,"Regreso a La Plata");
 if(!ida.puntos.length||!vuelta.puntos.length||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido oficial no contiene puntos o paradas geolocalizadas suficientes");
-stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega · consulta en vivo"};
-return stopData
+return {tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega · consulta en vivo"}
 }
 if(lineId==="universitaria"){
 const payload=await getRecorridos("144");
@@ -459,8 +451,7 @@ paradas:(route.paradas||[]).map(p=>({id:String(p.identificador||"").replace(/\s+
 });
 const ida=normalize(idaRecord,"Hacia Humanidades"),vuelta=normalize(vueltaRecord,String(ramal).toLowerCase().includes("diag")?"Regreso por Diag. 79":"Regreso por 60");
 if(!ida.puntos.length||!vuelta.puntos.length||!ida.paradas.length||!vuelta.paradas.length)throw Error("El recorrido Universitario no contiene puntos o paradas geolocalizadas suficientes");
-stopData={tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega · consulta en vivo"};
-return stopData
+return {tipo:"oficial",ida,vuelta,fuente:"Cuándo Llega · consulta en vivo"}
 }
 if(lineId==="561"){
 let recorridos=[],fuente="Cuándo Llega · consulta en vivo";
@@ -485,8 +476,7 @@ paradas:(route.paradas||[]).map(p=>({name:String(p.descripcion||p.name||p.identi
 });
 const a=normalize(ida,"Plaza Moreno → Parque Industrial"),v=normalize(vuelta,"Parque Industrial → La Plata");
 if(a.puntos.length<2||v.puntos.length<2||!a.paradas.length||!v.paradas.length)throw Error("El recorrido 561 no contiene puntos o paradas geolocalizadas suficientes");
-stopData={tipo:"oficial",ida:a,vuelta:v,fuente};
-return stopData
+return {tipo:"oficial",ida:a,vuelta:v,fuente}
 }
 throw Error("Todavía no hay datos para esta línea y ramal")
 }
@@ -506,13 +496,14 @@ box.querySelectorAll("[data-delete-fav]").forEach(b=>b.addEventListener("click",
 }
 async function openFavorite(key,shouldScroll=true){
 const f=favorites.find(x=>x.key===key);if(!f)return;
+const requestToken=++routeLoadToken,requestedLine=String(f.lineId||(f.line==="561"?"561":"oeste")),requestedRamal=String(f.ramal||"65");
 try{
-activeLineId=f.lineId||(f.line==="561"?"561":"oeste");activeLineName=f.line||"Oeste";activeRamal=f.ramal||"65";
-await loadStopData(activeLineId,activeRamal);activeDirection=f.direction||"ida";
+activeLineId=requestedLine;activeLineName=f.line||"Oeste";activeRamal=requestedRamal;stopData=null;clearMap();
+const loaded=await loadStopData(requestedLine,requestedRamal);if(requestToken!==routeLoadToken||String(activeLineId)!==requestedLine||String(activeRamal)!==requestedRamal)return;if(!validStopData(loaded))throw Error("Los datos del recorrido no superaron la validación");stopData=loaded;activeDirection=f.direction||"ida";
 fillLineOptions(activeLineId);fillRamalOptions(activeLineId,activeRamal);
 document.getElementById("searchResults").hidden=true;
 renderMap(f.index);updateDirectionControls();if(shouldScroll)document.getElementById("detail").scrollIntoView({behavior:"smooth",block:"start"});
-}catch(e){document.getElementById("detail").innerHTML='<p class="muted">No se pudo abrir este favorito: '+esc(e.message)+'</p>'}
+}catch(e){if(requestToken===routeLoadToken)document.getElementById("detail").innerHTML='<p class="muted">No se pudo abrir este favorito: '+esc(e.message)+'</p>'}
 }
 function setupSearch(){
 const input=document.getElementById("lineSearch"),results=document.getElementById("searchResults");
@@ -667,17 +658,18 @@ else ramalSelect.value="";
 }
 async function chooseRoute(lineId,ramal){
 const line=(data.lineas||[]).find(x=>String(x.id)===String(lineId))||(fallbackCatalog.lineas||[]).find(x=>String(x.id)===String(lineId));if(!line||!ramal)return;
-activeLineId=line.id;activeLineName=line.nombre;activeRamal=ramal;activeDirection="ida";stopData=null;updateDirectionControls();
-try{await loadStopData(activeLineId,activeRamal);renderMap();updateDirectionControls()}
-catch(e){detail.innerHTML='<p class="muted">No se pudo cargar el trazado oficial de '+esc(line.nombre)+' · '+esc(ramal)+': '+esc(e.message)+'. No se mostrará un recorrido aproximado.</p>'}
+const requestToken=++routeLoadToken,requestedLine=String(line.id),requestedRamal=String(ramal);
+activeLineId=line.id;activeLineName=line.nombre;activeRamal=ramal;activeDirection="ida";stopData=null;clearMap();updateDirectionControls();
+try{const loaded=await loadStopData(requestedLine,requestedRamal);if(requestToken!==routeLoadToken||String(activeLineId)!==requestedLine||String(activeRamal)!==requestedRamal)return;if(!validStopData(loaded))throw Error("Los datos del recorrido no superaron la validación");stopData=loaded;renderMap();updateDirectionControls()}
+catch(e){if(requestToken!==routeLoadToken)return;stopData=null;detail.innerHTML='<p class="muted">No se pudo cargar el trazado oficial de '+esc(line.nombre)+' · '+esc(ramal)+': '+esc(e.message)+'. No se mostrará un recorrido aproximado.</p>'}
 }
 function select(line){
 document.getElementById("lineSelect").value=line.id;fillRamalOptions(line.id);
 if(line.ramales&&line.ramales.length){document.getElementById("ramalSelect").value=line.ramales[0];chooseRoute(line.id,line.ramales[0])}
 }
 const lineSelector=document.getElementById("lineSelect");
-lineSelector.addEventListener("change",e=>{fillRamalOptions(String(e.target.value));stopData=null;updateDirectionControls()});
-lineSelector.addEventListener("input",e=>{fillRamalOptions(String(e.target.value));stopData=null;updateDirectionControls()});
+lineSelector.addEventListener("change",e=>{routeLoadToken++;stopData=null;clearMap();fillRamalOptions(String(e.target.value));updateDirectionControls()});
+lineSelector.addEventListener("input",e=>{routeLoadToken++;stopData=null;clearMap();fillRamalOptions(String(e.target.value));updateDirectionControls()});
 document.getElementById("ramalSelect").addEventListener("change",e=>{if(e.target.value)chooseRoute(document.getElementById("lineSelect").value,e.target.value)});
 document.getElementById("directionIda").addEventListener("click",()=>{if(!stopData)return;activeDirection="ida";renderMap();updateDirectionControls()});
 document.getElementById("directionVuelta").addEventListener("click",()=>{if(!stopData)return;activeDirection="vuelta";renderMap();updateDirectionControls()});
