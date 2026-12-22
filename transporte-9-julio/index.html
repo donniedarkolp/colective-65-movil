@@ -156,15 +156,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #detail:has(#routeMap) .map-actions button .control-label{display:block;font-size:14px;line-height:1.2;font-weight:700}
 @media(max-width:420px){#detail:has(#routeMap) .map-actions{top:102px;left:10px;gap:8px}#detail:has(#routeMap) .map-actions button{min-height:50px;padding:8px 12px;border-radius:11px;gap:9px}#detail:has(#routeMap) .map-actions button .control-icon{flex-basis:26px;width:26px;font-size:23px}#detail:has(#routeMap) .map-actions button .control-label{font-size:13px}}
 
-/* Controles de ubicación: versión minimalista móvil, en píldoras con texto. */
+/* Controles de ubicación: Diseño 3 minimalista, solo iconos. */
 #detail:has(#routeMap) .mapwrap{position:relative}
-#detail:has(#routeMap) .map-actions{position:absolute;z-index:800;top:12px;right:12px;left:auto;display:flex;flex-direction:row;align-items:center;gap:7px;width:auto;max-width:calc(100% - 24px);margin:0;padding:0;pointer-events:none}
-#detail:has(#routeMap) .map-actions button{pointer-events:auto;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;width:auto;height:auto;min-width:0;min-height:36px;padding:7px 10px;border:1px solid #59728d;border-radius:999px;background:rgba(13,25,41,.94);color:#f4f7fb;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap;text-align:center;box-shadow:0 2px 8px #0004;backdrop-filter:blur(8px)}
-#detail:has(#routeMap) .map-actions .control-icon{display:flex;align-items:center;justify-content:center;flex:0 0 17px;width:17px;height:17px;font-size:17px;line-height:1;color:#f4f7fb}
-#detail:has(#routeMap) .map-actions .control-icon svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-#detail:has(#routeMap) .map-actions #myLocationButton::after{content:"Mi ubicación";font-size:12px;font-weight:650}
-#detail:has(#routeMap) .map-actions #vehicleLocationButton::after{content:"Ubicación Bondi";font-size:12px;font-weight:650}
-@media(max-width:420px){#detail:has(#routeMap) .map-actions{top:10px;right:10px;left:auto;gap:5px;max-width:calc(100% - 20px)}#detail:has(#routeMap) .map-actions button{min-height:34px;padding:6px 8px;gap:5px;font-size:11px}#detail:has(#routeMap) .map-actions .control-icon,#detail:has(#routeMap) .map-actions .control-icon svg{flex-basis:16px;width:16px;height:16px}#detail:has(#routeMap) .map-actions #myLocationButton::after,#detail:has(#routeMap) .map-actions #vehicleLocationButton::after{font-size:11px}}
+#detail:has(#routeMap) .map-actions{position:absolute;z-index:800;top:12px;right:12px;left:auto;display:flex;flex-direction:row;align-items:center;gap:8px;width:auto;max-width:calc(100% - 24px);margin:0;padding:0;pointer-events:none}
+#detail:has(#routeMap) .map-actions button{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:0;width:42px;height:42px;min-width:42px;min-height:42px;padding:9px;border:1px solid #59728d;border-radius:14px;background:rgba(13,25,41,.94);color:#f4f7fb;box-shadow:0 2px 8px #0004;backdrop-filter:blur(8px);transition:background .18s,border-color .18s,transform .18s}
+#detail:has(#routeMap) .map-actions button:active{transform:scale(.96);background:#244d70}
+#detail:has(#routeMap) .map-actions .control-icon{display:flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;font-size:22px;line-height:1;color:#f4f7fb}
+#detail:has(#routeMap) .map-actions .control-icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#detail:has(#routeMap) .map-actions #myLocationButton::after,#detail:has(#routeMap) .map-actions #vehicleLocationButton::after{content:none;display:none}
+#detail:has(#routeMap) .map-actions button .control-label{display:none}
+@media(max-width:420px){#detail:has(#routeMap) .map-actions{top:10px;right:10px;left:auto;gap:7px}#detail:has(#routeMap) .map-actions button{width:40px;height:40px;min-width:40px;min-height:40px;padding:8px;border-radius:13px}#detail:has(#routeMap) .map-actions .control-icon,#detail:has(#routeMap) .map-actions .control-icon svg{flex-basis:21px;width:21px;height:21px}}
  
 /* Ajustes finales aprobados para favoritos: dos por fila y estrella compacta junto al nombre. */
 .quick-favorites{grid-template-columns:repeat(2,minmax(0,1fr))}
