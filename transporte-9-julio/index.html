@@ -639,7 +639,9 @@ if(select){select.disabled=!ready;select.value=activeDirection;select.options[0]
 function fillLineOptions(selectedId){
 const lineSelect=document.getElementById("lineSelect");
 const preservedId=selectedId!==undefined?String(selectedId):String(lineSelect.value||"");
-const lines=(data.lineas&&data.lineas.length)?data.lineas:fallbackCatalog.lineas;
+const catalogById=new Map((fallbackCatalog.lineas||[]).map(x=>[String(x.id),x]));
+(data.lineas||[]).forEach(remote=>{const key=String(remote.id),base=catalogById.get(key);catalogById.set(key,base?{...base,...remote,ramales:Array.from(new Set([...(base.ramales||[]),...(remote.ramales||[])]))}:remote)});
+const lines=Array.from(catalogById.values());
 lineSelect.innerHTML='<option value="">Seleccioná línea</option>'+lines.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nombre)+'</option>').join("");
 lineSelect.value=preservedId;
 fillRamalOptions(lineSelect.value);
@@ -661,7 +663,7 @@ if(selectedRamal&&branches.some(x=>String(x)===String(selectedRamal)))ramalSelec
 else ramalSelect.value="";
 }
 async function chooseRoute(lineId,ramal){
-const line=(data.lineas||[]).find(x=>x.id===lineId);if(!line||!ramal)return;
+const line=(data.lineas||[]).find(x=>String(x.id)===String(lineId))||(fallbackCatalog.lineas||[]).find(x=>String(x.id)===String(lineId));if(!line||!ramal)return;
 activeLineId=line.id;activeLineName=line.nombre;activeRamal=ramal;activeDirection="ida";stopData=null;updateDirectionControls();
 try{await loadStopData(activeLineId,activeRamal);renderMap();updateDirectionControls()}
 catch(e){detail.innerHTML='<p class="muted">No se pudo cargar el trazado oficial de '+esc(line.nombre)+' · '+esc(ramal)+': '+esc(e.message)+'. No se mostrará un recorrido aproximado.</p>'}
