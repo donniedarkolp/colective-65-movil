@@ -190,6 +190,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .route-controls.in-arrival-hero .route-select-row select{height:44px;margin-top:4px;padding:0 7px;font-size:12px;border-radius:11px}
 .route-controls.in-arrival-hero .direction-row{display:none}
 @media(max-width:360px){.route-controls.in-arrival-hero .route-select-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.route-controls.in-arrival-hero .route-select-row select{padding:0 5px;font-size:11px}}
+
+/* Ajuste visual aprobado: mapa limpio y separación del panel de arribos. */
+#detail:has(#routeMap){margin-bottom:0;padding:14px 14px 16px}
+#detail:has(#routeMap) .map-heading,
+#detail:has(#routeMap) .map-count{display:none!important}
+#detail:has(#routeMap) .mapwrap{margin:0}
+#detail:has(#routeMap) .map{border-radius:19px}
+.arrival-placement{margin:18px 0 18px}
+.arrival-placement .arrival-hero{margin:0}
+@media(max-width:420px){
+ #detail:has(#routeMap){padding:12px;border-radius:21px}
+ #detail:has(#routeMap) .map{border-radius:17px}
+ .arrival-placement{margin-top:18px}
+}
 </style></head>
 <body><main>
 <header class="brand"><div class="logo">🚌</div><div><h1>Viajemos en Bondi</h1><p>La Plata · Líneas, recorridos y paradas</p></div></header>
