@@ -272,23 +272,20 @@ if(!response.ok)throw Error(payload.error||"No se pudieron recuperar los recorri
 if(!validRoutes(payload))throw Error(payload.diagnostico||"La respuesta no contiene recorridos");
 saveRoutes(payload);return payload;
 }
-const stopDataRefreshes=new Map();
 function validStopData(value){return value&&value.ida&&value.vuelta&&Array.isArray(value.ida.puntos)&&Array.isArray(value.vuelta.puntos)&&Array.isArray(value.ida.paradas)&&Array.isArray(value.vuelta.paradas)&&value.ida.puntos.length>1&&value.vuelta.puntos.length>1&&value.ida.paradas.length>0&&value.vuelta.paradas.length>0}
 async function loadStopData(lineId,ramal){
 const cacheKey="t9j-stopdata-v1-"+String(lineId)+"-"+encodeURIComponent(String(ramal));
 let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey)||"null")}catch(e){}
-if(cached&&validStopData(cached.data)){
-stopData=cached.data;
-if(Date.now()-Number(cached.at||0)>6*60*60*1000&&!stopDataRefreshes.has(cacheKey)){
-const previous=stopData,wasActive=String(activeLineId)===String(lineId)&&String(activeRamal)===String(ramal);
-const refresh=loadStopDataFresh(lineId,ramal).then(fresh=>{const snapshot=fresh||stopData;if(validStopData(snapshot))localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),data:snapshot}))}).catch(error=>console.warn("Se conserva la última copia válida del recorrido",lineId,ramal,error)).finally(()=>{if(!wasActive)stopData=previous;stopDataRefreshes.delete(cacheKey)});
-stopDataRefreshes.set(cacheKey,refresh);
-}
-return stopData;
-}
+const cacheValid=cached&&validStopData(cached.data),cacheFresh=cacheValid&&Date.now()-Number(cached.at||0)<24*60*60*1000;
+if(cacheFresh){stopData=cached.data;return stopData}
+try{
 const fresh=await loadStopDataFresh(lineId,ramal);
 if(validStopData(fresh))try{localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),data:fresh}))}catch(e){}
 return fresh;
+}catch(error){
+if(cacheValid){console.warn("Se conserva la última copia válida del recorrido",lineId,ramal,error);stopData=cached.data;return stopData}
+throw error;
+}
 }
 async function loadStopDataFresh(lineId,ramal){
 if(lineId==="oeste"){
