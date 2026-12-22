@@ -548,8 +548,8 @@ function formatArrival(a){const value=String(a&&a.tiempoRestanteArribo||"Sin dat
 async function loadStopArrivals(index){
 const is561=activeLineId==="561",is65=activeLineId==="oeste"&&String(activeRamal)==="65",isOeste=activeLineId==="oeste",isProvincial=activeLineId==="215"||activeLineId==="225",isUni=activeLineId==="universitaria",is414=activeLineId==="414";
 const is508=activeLineId==="508";
-const routeStop=(is561||is508||isProvincial||isUni||is414||(isOeste&&!is65))?stopData[activeDirection].paradas[index]:null;
-const stop=(is561||is508||isProvincial||isUni||is414||(isOeste&&!is65))?{identificador:routeStop&&routeStop.id}:route65&&route65[activeDirection]&&route65[activeDirection].paradas[index];
+const routeStop=stopData&&stopData[activeDirection]&&stopData[activeDirection].paradas[index];
+const stop=routeStop?{identificador:routeStop.id}:null;
 const box=document.createElement("div"),hero=document.getElementById("arrivalSummary");if(!hero)return;
 const previousResults=box.innerHTML;
 if(!stop||!/^L(?:P)?\d+$/.test(String(stop.identificador||""))){box.innerHTML='<p class="muted">Esta parada no tiene un identificador válido para consultar arribos.</p>';document.getElementById("firstArrivalTime").textContent="No disponible";document.getElementById("secondArrivalTime").textContent="No disponible";if(document.getElementById("primaryArrivalTime"))document.getElementById("primaryArrivalTime").textContent="— min";if(document.getElementById("primaryArrivalCaption"))document.getElementById("primaryArrivalCaption").textContent="Arribos no disponibles para esta parada";return}
